@@ -1,0 +1,21 @@
+{
+  "name": "PreAuthOS — Privacy-First Pre-Authorization Engine",
+  "short_name": "PreAuthOS",
+  "description": "Rule-backed, zero-PHI pre-authorization readiness for dental and rehab claims. Launching with CDCP 2026.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#0f766e",
+  "lang": "en-CA",
+  "categories": ["medical", "productivity", "business"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

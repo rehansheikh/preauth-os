@@ -1,0 +1,99 @@
+{
+  "id": "ontario-hcai-rehab",
+  "name": "Ontario Auto Insurance — OCF-18 Physio / Rehab",
+  "version": "2026.1.0-illustrative",
+  "effectiveDate": "2026-01-01",
+  "status": "experimental",
+  "illustrative": true,
+  "payer": {
+    "name": "Ontario auto insurer (via HCAI)",
+    "program": "Statutory Accident Benefits Schedule (SABS)",
+    "type": "auto_insurance",
+    "country": "CA",
+    "region": "ON",
+    "submissionForm": "OCF-18 Treatment and Assessment Plan"
+  },
+  "codeSystem": "HCAI",
+  "source": {
+    "title": "SABS / HCAI OCF-18 guidance and Minor Injury Guideline",
+    "url": "https://www.fsrao.ca",
+    "note": "Illustrative encoding for demonstration. Goods & services codes are simplified placeholders, not official HCAI codes."
+  },
+  "appeal": {
+    "windowDays": 730,
+    "citation": { "ref": "SABS s.56 / LAT — Limitation period", "text": "A dispute over a denied benefit must generally be filed with the Licence Appeal Tribunal within 2 years of the denial." }
+  },
+  "approval": {
+    "validityMonths": 3,
+    "citation": { "ref": "OCF-18 Guide — Plan duration", "text": "An approved treatment plan covers the duration stated on the plan, typically up to 12 weeks." }
+  },
+  "evidenceGates": [
+    {
+      "kind": "assessment_report",
+      "maxAgeMonths": 3,
+      "citation": { "ref": "OCF-18 Guide Part 6 — Clinical findings", "text": "The plan must be supported by a current initial or re-assessment (within 3 months)." }
+    },
+    {
+      "kind": "treatment_plan",
+      "maxAgeMonths": 1,
+      "citation": { "ref": "OCF-18 Guide Part 7 — Proposed goods & services", "text": "The OCF-18 must be signed and submitted within 30 days of preparation." }
+    }
+  ],
+  "copayTiers": [
+    {
+      "id": "sabs-standard",
+      "label": "SABS medical/rehab benefit — no patient co-pay (subject to limits)",
+      "copayPercent": 0,
+      "citation": { "ref": "SABS s.18 — Monetary limits", "text": "Medical and rehabilitation benefits are paid without co-pay, up to the applicable policy limit." }
+    }
+  ],
+  "procedures": [
+    {
+      "code": "MIG-BLOCK",
+      "description": "Minor Injury Guideline treatment block (OCF-23)",
+      "category": "rehabilitation",
+      "preauth": { "type": "never", "citation": { "ref": "Minor Injury Guideline §3", "text": "Treatment within the MIG is pre-approved via OCF-23; no OCF-18 required." } }
+    },
+    {
+      "code": "PT-ASSESS",
+      "description": "Physiotherapy assessment (outside MIG)",
+      "category": "assessment",
+      "preauth": { "type": "always", "citation": { "ref": "SABS s.38 — Treatment and assessment plans", "text": "Assessments outside the MIG require an approved OCF-18." } },
+      "requiredEvidence": ["treatment_plan"],
+      "frequencyCaps": [
+        {
+          "id": "hcai-assess-2-per-3m",
+          "scope": "patient",
+          "max": 2,
+          "windowMonths": 3,
+          "citation": { "ref": "SABS s.25 — Assessment costs", "text": "Illustrative cap: no more than 2 funded assessments per 3-month period." }
+        }
+      ]
+    },
+    {
+      "code": "PT-TX",
+      "description": "Physiotherapy treatment session (outside MIG)",
+      "category": "rehabilitation",
+      "requiresSite": true,
+      "preauth": { "type": "always", "citation": { "ref": "SABS s.38 — Treatment and assessment plans", "text": "Treatment outside the MIG requires an approved OCF-18." } },
+      "requiredEvidence": ["assessment_report", "treatment_plan"],
+      "frequencyCaps": [
+        {
+          "id": "hcai-tx-24-per-3m",
+          "scope": "patient",
+          "max": 24,
+          "windowMonths": 3,
+          "citation": { "ref": "OCF-18 Guide — Plan duration", "text": "Illustrative cap: up to 24 sessions per 12-week plan." }
+        }
+      ]
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "EXC-NONMED",
+      "label": "Non-medical goods (e.g. gym memberships) are not payable as rehab",
+      "codes": ["GYM-MEMBER"],
+      "citation": { "ref": "SABS s.16 — Rehabilitation benefit", "text": "Goods and services must be reasonable and necessary; general fitness memberships are not payable." }
+    }
+  ]
+}
