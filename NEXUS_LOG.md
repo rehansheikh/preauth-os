@@ -68,3 +68,27 @@ No raw prompts, API keys or billing data (see `CLAUDE.md`).
 **Model / Outcome**
 - Claude Code + Fireworks Nexus (Nexus Auto: Open + Closed).
 - ✅ `npm test` (100/100, incl. 10 new regression tests) · `npm run lint` · `npm run typecheck` · `npm run build` all pass.
+
+---
+
+## Sprint 5 — 2026-12-15 — Phase 3: Safe Media, Client-Side PDFs, Estimator & Appeal Builder
+
+**Feature**
+- Safe attachment uploader: JPEG/PNG allowlist enforced by MIME type AND magic bytes (FF D8 FF / 89 50 4E 47), 5 MB cap, canvas re-encode that strips EXIF/embedded payloads and resizes to payer-friendly dimensions; 1-click synthetic labeled demo X-ray for judging the PDF flow. Attachments live in browser state and clear on case switch.
+- Client-side PDF generator (jspdf, 100% browser): (1) payer-ready pre-auth submission packet — re-hydrated patient header (local only), procedures + FDI sites, deterministic readiness audit with citations, narrative, dedicated sanitized attachment pages, persistent non-SaMD footer; (2) 1-page bilingual (EN/FR) patient financial consent sheet with payer grid / clinic fee / payer pays / co-pay / balance-billing / total out-of-pocket and signature lines; (3) reconsideration letter PDF.
+- Co-Pay & Fee-Guide Estimator tab: illustrative ON/BC/AB fee rows (invented, no association copyright), inline-editable fees, clinic CSV import with line-level error reporting, co-pay tier select, visual cost waterfall, 1-click EN/FR consent PDF download.
+- Denial Decoder & 60-Day Appeal Builder tab: quick-pick common denials (N05, incomplete radiographs, missing perio chart, frequency limit) or custom text, plain-English decoder, live reconsideration deadline countdown, letter generation via POST /api/appeal on scrubbed payloads with latency pill, local restorePhi, Copy and PDF download.
+
+**Model / Outcome**
+- Claude Code + Fireworks Nexus (Nexus Auto: Open + Closed).
+- ✅ `npm test` (117/117, incl. copay-calculator and image-sanitizer suites) · `npm run lint` · `npm run typecheck` · `npm run build` all pass; prod smoke test renders uploader, packet download and new tabs.
+
+---
+
+## Sprint 5.1 — 2026-12-15 — Sprint-5 PR Review Fixes
+
+- AppealBuilder now scrubs notes + denial reason as one combined payload (`scrubAppealPayload` in appeal-utils) so token indices never collide, and restores the letter with the single merged vault (unit-tested).
+- jsPDF layout hardening: font set before text measurement, per-line pagination, dynamic footer clearance above the page-number line, consent table wraps every column with max-line row advance, and proper French accents restored (Écart, payé, À LA CHARGE, fondée).
+- Bug fixes: New Case now clears attachments; EstimateLine carries `province` and the estimator matches rows by province:code so ALL mode shows per-province math; ON:27211 + ON:25711 preselected on tab open.
+- UX: AppealBuilder keyed on caseKey (stale letters cleared, seeded with the N05 demo denial date/reason); sample X-ray stamps the currently selected tooth.
+- ✅ npm test (123/123) · lint · typecheck · build all green.
