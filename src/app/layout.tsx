@@ -34,8 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <div className="flex-1 flex flex-col">{children}</div>
-        <footer className="border-t border-zinc-200 dark:border-zinc-800 px-6 py-4 text-xs leading-5 text-zinc-500 dark:text-zinc-400">
-          <p className="mx-auto max-w-4xl">{FULL_DISCLAIMER}</p>
+        {/* Persistent regulatory footer — rendered on every screen and PDF export. */}
+        <footer className="border-t border-slate-200 bg-white px-4 py-4 text-xs leading-5 text-slate-500 sm:px-6">
+          <p className="mx-auto max-w-6xl">{FULL_DISCLAIMER}</p>
         </footer>
       </body>
     </html>

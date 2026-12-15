@@ -240,6 +240,7 @@ export function evaluateCase(pack: PolicyPack, rawInput: CaseInputRaw | CaseInpu
             site,
             status: "fail",
             rule: "evidence",
+            evidenceKind: kind,
             message: `Missing ${label} (must be < ${gate.maxAgeMonths} months old).`,
             citation: gate.citation,
           });
@@ -249,6 +250,7 @@ export function evaluateCase(pack: PolicyPack, rawInput: CaseInputRaw | CaseInpu
             site,
             status: "pass",
             rule: "evidence",
+            evidenceKind: kind,
             message: `${capitalize(label)} is ${freshest.ageMonths} months old (< ${gate.maxAgeMonths} required).`,
             citation: gate.citation,
           });
@@ -258,6 +260,7 @@ export function evaluateCase(pack: PolicyPack, rawInput: CaseInputRaw | CaseInpu
             site,
             status: "fail",
             rule: "evidence",
+            evidenceKind: kind,
             message: `${capitalize(label)} is stale: ${freshest.ageMonths} months old, must be < ${gate.maxAgeMonths} months.`,
             citation: gate.citation,
           });
