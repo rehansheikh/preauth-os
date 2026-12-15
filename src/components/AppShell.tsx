@@ -6,11 +6,11 @@ import { APP_NAME } from "@/lib/constants";
 import type { StudioRole } from "@/lib/ui/use-studio";
 
 export const TABS = [
-  { id: "studio", label: "Readiness Studio", icon: Stethoscope, sprint: null },
-  { id: "copay", label: "Co-Pay Estimator", icon: Calculator, sprint: null },
-  { id: "appeals", label: "Denial Appeals", icon: FileX2, sprint: null },
-  { id: "tracker", label: "Pre-Auth Tracker", icon: ClipboardList, sprint: 6 },
-  { id: "dso", label: "DSO HQ", icon: Building2, sprint: 6 },
+  { id: "studio", label: "Readiness Studio", icon: Stethoscope },
+  { id: "copay", label: "Co-Pay Estimator", icon: Calculator },
+  { id: "appeals", label: "Denial Appeals", icon: FileX2 },
+  { id: "tracker", label: "Pre-Auth Tracker", icon: ClipboardList },
+  { id: "dso", label: "DSO HQ", icon: Building2 },
 ] as const;
 
 export type TabId = (typeof TABS)[number]["id"];
@@ -101,7 +101,7 @@ export function AppShell({
 
           <nav aria-label="Sections" className="-mx-1 overflow-x-auto">
             <ul className="flex min-w-max items-center gap-1 px-1">
-              {TABS.map(({ id, label, icon: Icon, sprint }) => {
+              {TABS.map(({ id, label, icon: Icon }) => {
                 const active = id === activeTab;
                 return (
                   <li key={id}>
@@ -117,11 +117,6 @@ export function AppShell({
                     >
                       <Icon className="h-4 w-4" aria-hidden />
                       {label}
-                      {sprint !== null && (
-                        <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-normal text-slate-500">
-                          Sprint {sprint}
-                        </span>
-                      )}
                     </button>
                   </li>
                 );
@@ -136,17 +131,3 @@ export function AppShell({
   );
 }
 
-export function TabPlaceholder({ tab }: { tab: (typeof TABS)[number] }) {
-  const Icon = tab.icon;
-  return (
-    <section className="mx-auto mt-16 max-w-md rounded-2xl border border-slate-200 bg-white p-10 text-center">
-      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
-        <Icon className="h-6 w-6" aria-hidden />
-      </span>
-      <h1 className="mt-4 text-lg font-semibold text-slate-900">{tab.label}</h1>
-      <p className="mt-2 text-sm text-slate-500">
-        Coming in Sprint {tab.sprint}. The rule engine and API routes are live today — try the Readiness Studio.
-      </p>
-    </section>
-  );
-}

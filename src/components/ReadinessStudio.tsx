@@ -14,6 +14,7 @@ import {
   Lock,
   Mic,
   Play,
+  Radio,
   RotateCcw,
   Server,
   Sparkles,
@@ -26,11 +27,18 @@ import { latencyPill, verdictMeta } from "@/lib/ui/format";
 import { crownCodeFor, toothByNumber } from "@/lib/ui/odontogram";
 import { useDictation } from "@/lib/ui/use-dictation";
 import { downloadPdf, generateSubmissionPacketPdf } from "@/lib/pdf-generator";
+import { LocalBrowserStorageAdapter } from "@/lib/storage/adapter";
+import {
+  deidentifiedTitle,
+  ensurePipelineSeeded,
+  estimatedValueCadFor,
+} from "@/lib/tracker/pipeline";
 import type { EvidenceKind, EvaluationItem, ItemStatus, PolicyPack } from "@/rules/schema";
 import type { Studio } from "@/lib/ui/use-studio";
 import { Odontogram } from "@/components/Odontogram";
 import { PrivacyShieldView, type FirewallResult } from "@/components/PrivacyShieldView";
 import { AttachmentUploader } from "@/components/AttachmentUploader";
+import { PayloadInspector } from "@/components/PayloadInspector";
 
 const EVIDENCE_FIELD_LABELS: Partial<Record<EvidenceKind, string>> = {
   radiograph: "Radiograph age (months)",
@@ -559,7 +567,7 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
  * (via caseKey) to reset outputs whenever the active case is replaced.
  */
 function CopilotPanel({ studio }: { studio: Studio }) {
-  const { caseInput, scrubbed } = studio;
+  const { caseInput, scrubbed, pack, evaluation } = studio;
   const [lint, setLint] = useState<{ latencyMs: number; ok: boolean; error?: string } | null>(null);
   const [lintLoading, setLintLoading] = useState(false);
   const [narrativeAi, setNarrativeAi] = useState<{ provider: string; latencyMs: number } | null>(null);
@@ -567,6 +575,8 @@ function CopilotPanel({ studio }: { studio: Studio }) {
   const [narrativeLoading, setNarrativeLoading] = useState(false);
   const [narrativeError, setNarrativeError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [savedBadge, setSavedBadge] = useState(false);
 
   const runLint = async () => {
     setLintLoading(true);
@@ -626,22 +636,47 @@ function CopilotPanel({ studio }: { studio: Studio }) {
   /** PDF packet: PHI re-hydrated locally right before rendering — never sent. */
   const downloadPacket = () => {
     const doc = generateSubmissionPacketPdf({
-      pack: studio.pack,
+      pack,
       patient: {
         name: studio.patient.name,
         dob: studio.patient.dob,
         memberId: studio.patient.memberId,
       },
-      caseInput: studio.caseInput,
-      evaluation: studio.evaluation,
+      caseInput,
+      evaluation,
       narrative: narrativeText,
       attachments: studio.attachments,
     });
     downloadPdf(doc, "preauthos-submission-packet.pdf");
   };
 
+  /** Persists the de-identified case (tokenized notes, generated title). */
+  const saveToTracker = async () => {
+    const store = typeof window !== "undefined" ? window.localStorage : undefined;
+    const adapter = new LocalBrowserStorageAdapter(store);
+    // Ensure the demo starter pipeline exists before the first Studio save,
+    // so saving from the Studio first still preserves the 4 demo cases.
+    await ensurePipelineSeeded(adapter, store);
+    const existing = await adapter.list();
+    const now = new Date().toISOString();
+    await adapter.save({
+      id: crypto.randomUUID(),
+      title: deidentifiedTitle(caseInput, pack, 101 + existing.length),
+      createdAt: now,
+      updatedAt: now,
+      input: caseInput,
+      notes: scrubbed.text,
+      status: evaluation.verdict === "ready" || evaluation.verdict === "no_preauth_needed" ? "ready" : "draft",
+      estimatedValueCad: estimatedValueCadFor(caseInput),
+      packId: pack.id,
+    });
+    setSavedBadge(true);
+    setTimeout(() => setSavedBadge(false), 2500);
+  };
+
   return (
-    <section aria-label="AI copilot" className="rounded-xl border border-slate-200 bg-white p-4">
+    <>
+      <section aria-label="AI copilot" className="rounded-xl border border-slate-200 bg-white p-4">
       <h2 className="text-sm font-semibold text-slate-900">AI Copilot</h2>
       <p className="mt-0.5 text-xs text-slate-500">
         Actions run server-side on the scrubbed (Zero-PHI) payload.
@@ -672,6 +707,26 @@ function CopilotPanel({ studio }: { studio: Studio }) {
         >
           <FileDown className="h-3.5 w-3.5" aria-hidden />
           Download Submission Packet (PDF)
+        </button>
+        <button
+          type="button"
+          onClick={() => setInspectorOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-teal-500 hover:bg-teal-50"
+        >
+          <Radio className="h-3.5 w-3.5" aria-hidden />
+          Inspect EDI / API Payload (Sandbox)
+        </button>
+        <button
+          type="button"
+          onClick={() => void saveToTracker()}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+            savedBadge
+              ? "bg-emerald-600 text-white"
+              : "border border-slate-300 bg-white text-slate-700 hover:border-teal-500 hover:bg-teal-50"
+          }`}
+        >
+          <Check className="h-3.5 w-3.5" aria-hidden />
+          {savedBadge ? "Saved to Tracker" : "Save to Tracker"}
         </button>
         {lint && !lintLoading && (
           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
@@ -714,6 +769,17 @@ function CopilotPanel({ studio }: { studio: Studio }) {
           />
         </div>
       )}
-    </section>
+      </section>
+
+      <PayloadInspector
+        open={inspectorOpen}
+        onClose={() => setInspectorOpen(false)}
+        pack={pack}
+        caseInput={caseInput}
+        evaluation={evaluation}
+        tokenizedNotes={scrubbed.text}
+        attachmentCount={studio.attachments.length}
+      />
+    </>
   );
 }

@@ -15,10 +15,19 @@ export const StoredCaseSchema = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   input: CaseInputSchema,
-  /** De-identified (tokenized) notes only. */
+  /** De-identified (tokenized) notes only — never raw PHI. */
   notes: z.string().max(8_000).default(""),
+  // --- Pipeline tracking (backward-compatible: all optional with defaults) ---
+  status: z.enum(["draft", "ready", "submitted", "approved", "denied"]).default("draft"),
+  estimatedValueCad: z.number().nonnegative().default(0),
+  submittedAt: z.iso.date().optional(),
+  decisionDate: z.iso.date().optional(),
+  denialCode: z.string().max(12).optional(),
+  payerRef: z.string().max(40).optional(),
+  packId: z.string().regex(/^[a-z0-9-]+$/).optional(),
 });
 export type StoredCase = z.infer<typeof StoredCaseSchema>;
+export type PipelineStatus = StoredCase["status"];
 
 export interface StorageAdapter {
   list(): Promise<StoredCase[]>;

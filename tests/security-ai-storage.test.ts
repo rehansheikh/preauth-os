@@ -138,6 +138,8 @@ describe("storage adapter", () => {
   const record = (id: string, updatedAt: string): StoredCase => ({
     id,
     title: id,
+    status: "draft",
+    estimatedValueCad: 0,
     createdAt: "2026-12-01T00:00:00.000Z",
     updatedAt,
     input: CaseInputSchema.parse(SEED_CASES[0].input),
