@@ -1,0 +1,105 @@
+{
+  "id": "us-delta-dental",
+  "name": "US Commercial Dental PPO (Delta-style plan)",
+  "version": "2026.1.0-illustrative",
+  "effectiveDate": "2026-01-01",
+  "status": "experimental",
+  "illustrative": true,
+  "payer": {
+    "name": "US commercial dental PPO (illustrative)",
+    "program": "Dental PPO — Basic & Major",
+    "type": "private",
+    "country": "US",
+    "submissionForm": "ADA Dental Claim Form (Pre-Treatment Estimate)"
+  },
+  "codeSystem": "CDT",
+  "source": {
+    "title": "Typical US dental PPO summary plan description",
+    "note": "Illustrative, generic US PPO rules modeled for demonstration. Not affiliated with or endorsed by any carrier. CDT codes are © American Dental Association."
+  },
+  "appeal": {
+    "windowDays": 180,
+    "citation": { "ref": "SPD §11 — Claims appeals (ERISA)", "text": "Adverse benefit determinations may be appealed within 180 days." }
+  },
+  "approval": {
+    "validityMonths": 12,
+    "citation": { "ref": "SPD §7.2 — Pre-treatment estimates", "text": "Pre-treatment estimates are valid for 12 months, subject to eligibility and remaining maximums." }
+  },
+  "evidenceGates": [
+    {
+      "kind": "radiograph",
+      "maxAgeMonths": 12,
+      "citation": { "ref": "SPD §7.1 — Documentation", "text": "Current radiographs (within 12 months) are required for crowns and periodontal therapy." }
+    },
+    {
+      "kind": "perio_chart_6pt",
+      "maxAgeMonths": 12,
+      "citation": { "ref": "SPD §7.1 — Documentation", "text": "Full-mouth periodontal charting with 6-point probing depths within 12 months is required for SRP." }
+    }
+  ],
+  "copayTiers": [
+    {
+      "id": "basic-80",
+      "label": "Basic services — 20% coinsurance",
+      "copayPercent": 20,
+      "citation": { "ref": "SPD §4 — Coinsurance", "text": "Basic services covered at 80% after deductible." }
+    },
+    {
+      "id": "major-50",
+      "label": "Major services — 50% coinsurance",
+      "copayPercent": 50,
+      "citation": { "ref": "SPD §4 — Coinsurance", "text": "Major services covered at 50% after deductible." }
+    }
+  ],
+  "procedures": [
+    {
+      "code": "D2740",
+      "description": "Crown — porcelain/ceramic",
+      "category": "prosthodontic",
+      "requiresSite": true,
+      "preauth": { "type": "always", "citation": { "ref": "SPD §7 — Pre-treatment estimate", "text": "A pre-treatment estimate is required for crowns." } },
+      "requiredEvidence": ["radiograph"],
+      "frequencyCaps": [
+        {
+          "id": "us-crown-tooth-1-5y",
+          "scope": "site",
+          "max": 1,
+          "windowMonths": 60,
+          "citation": { "ref": "SPD §6 — Limitations", "text": "Crowns are limited to one per tooth every 5 years." }
+        }
+      ]
+    },
+    {
+      "code": "D4341",
+      "description": "Periodontal scaling and root planing — 4+ teeth per quadrant",
+      "category": "periodontal",
+      "requiresSite": true,
+      "preauth": { "type": "always", "citation": { "ref": "SPD §7 — Pre-treatment estimate", "text": "SRP requires a pre-treatment estimate with charting." } },
+      "requiredEvidence": ["radiograph", "perio_chart_6pt"],
+      "frequencyCaps": [
+        {
+          "id": "us-srp-quadrant-1-24m",
+          "scope": "site",
+          "max": 1,
+          "windowMonths": 24,
+          "citation": { "ref": "SPD §6 — Limitations", "text": "SRP is limited to once per quadrant every 24 months." }
+        }
+      ]
+    },
+    {
+      "code": "D3310",
+      "description": "Endodontic therapy, anterior tooth",
+      "category": "endodontic",
+      "requiresSite": true,
+      "preauth": { "type": "never", "citation": { "ref": "SPD §5 — Basic services", "text": "Anterior endodontic therapy does not require a pre-treatment estimate." } }
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "EXC-IMPLANT",
+      "label": "Implant services are not a covered benefit under this plan",
+      "codes": ["D6010", "D6065"],
+      "citation": { "ref": "SPD §9 — Exclusions", "text": "Implants and implant-supported prosthetics are excluded." }
+    }
+  ]
+}

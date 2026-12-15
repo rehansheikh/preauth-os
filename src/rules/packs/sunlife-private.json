@@ -1,0 +1,163 @@
+{
+  "id": "sunlife-private",
+  "name": "Canadian Private Group Dental (Sun Life-style plan)",
+  "version": "2026.1.0-illustrative",
+  "effectiveDate": "2026-01-01",
+  "status": "secondary",
+  "illustrative": true,
+  "payer": {
+    "name": "Private group insurer (illustrative)",
+    "program": "Group Dental — Basic & Major",
+    "type": "private",
+    "country": "CA",
+    "submissionForm": "Standard Dental Predetermination (CDA form)"
+  },
+  "codeSystem": "CDA",
+  "source": {
+    "title": "Typical Canadian group dental plan booklet",
+    "note": "Illustrative, generic private-plan rules modeled for demonstration. Not affiliated with or endorsed by any insurer. Actual plan limits vary by employer contract."
+  },
+  "appeal": {
+    "windowDays": 90,
+    "citation": { "ref": "Plan Booklet §12 — Appeals", "text": "Requests for review of a predetermination must be made within 90 days." }
+  },
+  "approval": {
+    "validityMonths": 12,
+    "citation": { "ref": "Plan Booklet §8.3 — Predeterminations", "text": "Predeterminations are valid for 12 months, subject to coverage remaining in force." }
+  },
+  "evidenceGates": [
+    {
+      "kind": "radiograph",
+      "maxAgeMonths": 12,
+      "citation": { "ref": "Plan Booklet §8.2 — Supporting documents", "text": "Radiographs taken within the last 12 months must accompany major restorative predeterminations." }
+    },
+    {
+      "kind": "perio_chart_6pt",
+      "maxAgeMonths": 12,
+      "citation": { "ref": "Plan Booklet §8.2 — Supporting documents", "text": "A periodontal chart within 12 months is required for extended periodontal services." }
+    }
+  ],
+  "copayTiers": [
+    {
+      "id": "basic-80",
+      "label": "Basic services — 20% coinsurance",
+      "copayPercent": 20,
+      "citation": { "ref": "Plan Booklet §4 — Reimbursement levels", "text": "Basic services reimbursed at 80%." }
+    },
+    {
+      "id": "major-50",
+      "label": "Major services — 50% coinsurance",
+      "copayPercent": 50,
+      "citation": { "ref": "Plan Booklet §4 — Reimbursement levels", "text": "Major services reimbursed at 50%." }
+    }
+  ],
+  "procedures": [
+    {
+      "code": "27201",
+      "description": "Crown, porcelain/ceramic",
+      "category": "prosthodontic",
+      "requiresSite": true,
+      "preauth": { "type": "always", "citation": { "ref": "Plan Booklet §8.1 — Predetermination", "text": "A predetermination is required for any major service over $500, including crowns." } },
+      "requiredEvidence": ["radiograph"],
+      "frequencyCaps": [
+        {
+          "id": "sl-crown-tooth-1-5y",
+          "scope": "site",
+          "max": 1,
+          "windowMonths": 60,
+          "codes": ["27201", "27211"],
+          "citation": { "ref": "Plan Booklet §6.2 — Major limitations", "text": "Crown replacement on the same tooth limited to once every 5 years." }
+        }
+      ]
+    },
+    {
+      "code": "27211",
+      "description": "Crown, porcelain fused to metal",
+      "category": "prosthodontic",
+      "requiresSite": true,
+      "preauth": { "type": "always", "citation": { "ref": "Plan Booklet §8.1 — Predetermination", "text": "A predetermination is required for any major service over $500, including crowns." } },
+      "requiredEvidence": ["radiograph"],
+      "frequencyCaps": [
+        {
+          "id": "sl-crown-tooth-1-5y",
+          "scope": "site",
+          "max": 1,
+          "windowMonths": 60,
+          "codes": ["27201", "27211"],
+          "citation": { "ref": "Plan Booklet §6.2 — Major limitations", "text": "Crown replacement on the same tooth limited to once every 5 years." }
+        }
+      ]
+    },
+    {
+      "code": "43421",
+      "description": "Scaling — 1 unit",
+      "category": "periodontal",
+      "unitValue": 1,
+      "preauth": {
+        "type": "units_exceed",
+        "threshold": 8,
+        "windowMonths": 12,
+        "codes": ["43421", "43422", "43423", "43424"],
+        "citation": { "ref": "Plan Booklet §5.3 — Scaling", "text": "Scaling beyond 8 units per benefit year requires predetermination." }
+      },
+      "requiredEvidence": ["perio_chart_6pt"]
+    },
+    {
+      "code": "43422",
+      "description": "Scaling — 2 units",
+      "category": "periodontal",
+      "unitValue": 2,
+      "preauth": {
+        "type": "units_exceed",
+        "threshold": 8,
+        "windowMonths": 12,
+        "codes": ["43421", "43422", "43423", "43424"],
+        "citation": { "ref": "Plan Booklet §5.3 — Scaling", "text": "Scaling beyond 8 units per benefit year requires predetermination." }
+      },
+      "requiredEvidence": ["perio_chart_6pt"]
+    },
+    {
+      "code": "43423",
+      "description": "Scaling — 3 units",
+      "category": "periodontal",
+      "unitValue": 3,
+      "preauth": {
+        "type": "units_exceed",
+        "threshold": 8,
+        "windowMonths": 12,
+        "codes": ["43421", "43422", "43423", "43424"],
+        "citation": { "ref": "Plan Booklet §5.3 — Scaling", "text": "Scaling beyond 8 units per benefit year requires predetermination." }
+      },
+      "requiredEvidence": ["perio_chart_6pt"]
+    },
+    {
+      "code": "43424",
+      "description": "Scaling — 4 units",
+      "category": "periodontal",
+      "unitValue": 4,
+      "preauth": {
+        "type": "units_exceed",
+        "threshold": 8,
+        "windowMonths": 12,
+        "codes": ["43421", "43422", "43423", "43424"],
+        "citation": { "ref": "Plan Booklet §5.3 — Scaling", "text": "Scaling beyond 8 units per benefit year requires predetermination." }
+      },
+      "requiredEvidence": ["perio_chart_6pt"]
+    },
+    {
+      "code": "33111",
+      "description": "Root canal therapy, one canal",
+      "category": "endodontic",
+      "requiresSite": true,
+      "preauth": { "type": "never", "citation": { "ref": "Plan Booklet §5.4 — Endodontics", "text": "Standard endodontic therapy is a basic service and needs no predetermination." } }
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "EXC-COSMETIC",
+      "label": "Cosmetic services (e.g. external bleaching) are not covered",
+      "codes": ["96501"],
+      "citation": { "ref": "Plan Booklet §10 — Exclusions", "text": "Services provided primarily for cosmetic purposes are excluded." }
+    }
+  ]
+}

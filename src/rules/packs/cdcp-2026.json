@@ -1,0 +1,308 @@
+{
+  "id": "cdcp-2026",
+  "name": "Canadian Dental Care Plan — 2026 Benefit Rules",
+  "version": "2026.1.0-illustrative",
+  "effectiveDate": "2026-01-01",
+  "status": "primary",
+  "illustrative": true,
+  "payer": {
+    "name": "Health Canada",
+    "program": "Canadian Dental Care Plan (CDCP)",
+    "type": "public",
+    "country": "CA",
+    "submissionForm": "CDCP Preauthorization Request"
+  },
+  "codeSystem": "CDA",
+  "source": {
+    "title": "CDCP Dental Benefits Grid & Preauthorization Guide (2026)",
+    "url": "https://www.canada.ca/en/services/benefits/dental/dental-care-plan.html",
+    "note": "Illustrative encoding for demonstration. Verify every value against the current Health Canada / Sun Life CDCP provider documentation before relying on it."
+  },
+  "appeal": {
+    "windowDays": 60,
+    "citation": { "ref": "CDCP Provider Guide §9.1 — Reconsideration", "text": "A request to reconsider a preauthorization decision must be submitted within 60 days of the decision." }
+  },
+  "approval": {
+    "validityMonths": 12,
+    "citation": { "ref": "CDCP Provider Guide §6.4 — Approval validity", "text": "Approved preauthorizations remain valid for 12 months from the decision date, subject to continued eligibility." }
+  },
+  "evidenceGates": [
+    {
+      "kind": "radiograph",
+      "maxAgeMonths": 12,
+      "citation": { "ref": "CDCP Preauth Guide §5.2 — Radiographs", "text": "Diagnostic radiographs submitted with a preauthorization must be less than 12 months old." }
+    },
+    {
+      "kind": "perio_chart_6pt",
+      "maxAgeMonths": 12,
+      "citation": { "ref": "CDCP Preauth Guide §5.3 — Periodontal charting", "text": "A full-mouth 6-point periodontal chart less than 12 months old is required for periodontal and prosthodontic requests." }
+    },
+    {
+      "kind": "treatment_plan",
+      "maxAgeMonths": 6,
+      "citation": { "ref": "CDCP Preauth Guide §5.1 — Treatment plan", "text": "The proposed treatment plan must be dated within the last 6 months." }
+    }
+  ],
+  "copayTiers": [
+    {
+      "id": "tier-0",
+      "label": "Adjusted family net income under $70,000 — 0% co-pay",
+      "copayPercent": 0,
+      "incomeMin": 0,
+      "incomeMax": 70000,
+      "citation": { "ref": "CDCP Eligibility §3.2 — Co-payment", "text": "No co-payment for adjusted family net income under $70,000." }
+    },
+    {
+      "id": "tier-40",
+      "label": "Adjusted family net income $70,000–$79,999 — 40% co-pay",
+      "copayPercent": 40,
+      "incomeMin": 70000,
+      "incomeMax": 80000,
+      "citation": { "ref": "CDCP Eligibility §3.2 — Co-payment", "text": "40% co-payment for adjusted family net income between $70,000 and $79,999." }
+    },
+    {
+      "id": "tier-60",
+      "label": "Adjusted family net income $80,000–$89,999 — 60% co-pay",
+      "copayPercent": 60,
+      "incomeMin": 80000,
+      "incomeMax": 90000,
+      "citation": { "ref": "CDCP Eligibility §3.2 — Co-payment", "text": "60% co-payment for adjusted family net income between $80,000 and $89,999." }
+    }
+  ],
+  "procedures": [
+    {
+      "code": "27201",
+      "description": "Crown, porcelain/ceramic",
+      "category": "prosthodontic",
+      "requiresSite": true,
+      "preauth": { "type": "always", "citation": { "ref": "CDCP Benefits Grid §4.6 — Crowns", "text": "All crowns require preauthorization." } },
+      "requiredEvidence": ["radiograph", "treatment_plan"],
+      "frequencyCaps": [
+        {
+          "id": "cdcp-crown-patient-4-10y",
+          "scope": "patient",
+          "max": 4,
+          "windowMonths": 120,
+          "codes": ["27201", "27211"],
+          "citation": { "ref": "CDCP Benefits Grid §4.6.1 — Crown frequency", "text": "Maximum of 4 crowns per patient in any 10-year period." }
+        },
+        {
+          "id": "cdcp-crown-tooth-1-8y",
+          "scope": "site",
+          "max": 1,
+          "windowMonths": 96,
+          "codes": ["27201", "27211"],
+          "citation": { "ref": "CDCP Benefits Grid §4.6.2 — Crown replacement", "text": "Maximum of 1 crown per tooth in any 8-year period." }
+        }
+      ]
+    },
+    {
+      "code": "27211",
+      "description": "Crown, porcelain fused to metal",
+      "category": "prosthodontic",
+      "requiresSite": true,
+      "preauth": { "type": "always", "citation": { "ref": "CDCP Benefits Grid §4.6 — Crowns", "text": "All crowns require preauthorization." } },
+      "requiredEvidence": ["radiograph", "treatment_plan"],
+      "frequencyCaps": [
+        {
+          "id": "cdcp-crown-patient-4-10y",
+          "scope": "patient",
+          "max": 4,
+          "windowMonths": 120,
+          "codes": ["27201", "27211"],
+          "citation": { "ref": "CDCP Benefits Grid §4.6.1 — Crown frequency", "text": "Maximum of 4 crowns per patient in any 10-year period." }
+        },
+        {
+          "id": "cdcp-crown-tooth-1-8y",
+          "scope": "site",
+          "max": 1,
+          "windowMonths": 96,
+          "codes": ["27201", "27211"],
+          "citation": { "ref": "CDCP Benefits Grid §4.6.2 — Crown replacement", "text": "Maximum of 1 crown per tooth in any 8-year period." }
+        }
+      ]
+    },
+    {
+      "code": "25711",
+      "description": "Core / build-up, bonded",
+      "category": "restorative",
+      "requiresSite": true,
+      "preauth": { "type": "always", "citation": { "ref": "CDCP Benefits Grid §4.5 — Cores", "text": "Cores and build-ups require preauthorization when submitted with a crown." } },
+      "requiredEvidence": ["radiograph"],
+      "prerequisites": [
+        {
+          "type": "existing_restoration_min_age",
+          "minMonths": 24,
+          "citation": { "ref": "CDCP Benefits Grid §4.5.1 — Core eligibility", "text": "A core is eligible only where the existing restoration on the tooth is more than 24 months old." }
+        }
+      ],
+      "frequencyCaps": [
+        {
+          "id": "cdcp-core-tooth-1-8y",
+          "scope": "site",
+          "max": 1,
+          "windowMonths": 96,
+          "citation": { "ref": "CDCP Benefits Grid §4.5.2 — Core frequency", "text": "Maximum of 1 core per tooth in any 8-year period." }
+        }
+      ]
+    },
+    {
+      "code": "52101",
+      "description": "Partial denture, acrylic base",
+      "category": "prosthodontic",
+      "requiresSite": true,
+      "preauth": { "type": "always", "citation": { "ref": "CDCP Benefits Grid §4.8 — Removable prosthodontics", "text": "Partial dentures require preauthorization." } },
+      "requiredEvidence": ["radiograph", "perio_chart_6pt", "treatment_plan"],
+      "frequencyCaps": [
+        {
+          "id": "cdcp-partial-arch-1-8y",
+          "scope": "site",
+          "max": 1,
+          "windowMonths": 96,
+          "codes": ["52101", "53101"],
+          "citation": { "ref": "CDCP Benefits Grid §4.8.1 — Partial denture frequency", "text": "Maximum of 1 partial denture per arch in any 8-year period." }
+        }
+      ]
+    },
+    {
+      "code": "53101",
+      "description": "Partial denture, cast metal framework",
+      "category": "prosthodontic",
+      "requiresSite": true,
+      "preauth": { "type": "always", "citation": { "ref": "CDCP Benefits Grid §4.8 — Removable prosthodontics", "text": "Partial dentures require preauthorization." } },
+      "requiredEvidence": ["radiograph", "perio_chart_6pt", "treatment_plan"],
+      "frequencyCaps": [
+        {
+          "id": "cdcp-partial-arch-1-8y",
+          "scope": "site",
+          "max": 1,
+          "windowMonths": 96,
+          "codes": ["52101", "53101"],
+          "citation": { "ref": "CDCP Benefits Grid §4.8.1 — Partial denture frequency", "text": "Maximum of 1 partial denture per arch in any 8-year period." }
+        }
+      ]
+    },
+    {
+      "code": "43421",
+      "description": "Scaling — 1 unit",
+      "category": "periodontal",
+      "unitValue": 1,
+      "preauth": {
+        "type": "units_exceed",
+        "threshold": 4,
+        "windowMonths": 12,
+        "appliesFromAge": 17,
+        "codes": ["43421", "43422", "43423", "43424", "43425", "43426"],
+        "citation": { "ref": "CDCP Benefits Grid §4.3 — Extra scaling", "text": "Patients aged 17+ require preauthorization for scaling beyond 4 units in a 12-month period." }
+      },
+      "requiredEvidence": ["perio_chart_6pt"]
+    },
+    {
+      "code": "43422",
+      "description": "Scaling — 2 units",
+      "category": "periodontal",
+      "unitValue": 2,
+      "preauth": {
+        "type": "units_exceed",
+        "threshold": 4,
+        "windowMonths": 12,
+        "appliesFromAge": 17,
+        "codes": ["43421", "43422", "43423", "43424", "43425", "43426"],
+        "citation": { "ref": "CDCP Benefits Grid §4.3 — Extra scaling", "text": "Patients aged 17+ require preauthorization for scaling beyond 4 units in a 12-month period." }
+      },
+      "requiredEvidence": ["perio_chart_6pt"]
+    },
+    {
+      "code": "43423",
+      "description": "Scaling — 3 units",
+      "category": "periodontal",
+      "unitValue": 3,
+      "preauth": {
+        "type": "units_exceed",
+        "threshold": 4,
+        "windowMonths": 12,
+        "appliesFromAge": 17,
+        "codes": ["43421", "43422", "43423", "43424", "43425", "43426"],
+        "citation": { "ref": "CDCP Benefits Grid §4.3 — Extra scaling", "text": "Patients aged 17+ require preauthorization for scaling beyond 4 units in a 12-month period." }
+      },
+      "requiredEvidence": ["perio_chart_6pt"]
+    },
+    {
+      "code": "43424",
+      "description": "Scaling — 4 units",
+      "category": "periodontal",
+      "unitValue": 4,
+      "preauth": {
+        "type": "units_exceed",
+        "threshold": 4,
+        "windowMonths": 12,
+        "appliesFromAge": 17,
+        "codes": ["43421", "43422", "43423", "43424", "43425", "43426"],
+        "citation": { "ref": "CDCP Benefits Grid §4.3 — Extra scaling", "text": "Patients aged 17+ require preauthorization for scaling beyond 4 units in a 12-month period." }
+      },
+      "requiredEvidence": ["perio_chart_6pt"]
+    },
+    {
+      "code": "43425",
+      "description": "Scaling — 5 units",
+      "category": "periodontal",
+      "unitValue": 5,
+      "preauth": {
+        "type": "units_exceed",
+        "threshold": 4,
+        "windowMonths": 12,
+        "appliesFromAge": 17,
+        "codes": ["43421", "43422", "43423", "43424", "43425", "43426"],
+        "citation": { "ref": "CDCP Benefits Grid §4.3 — Extra scaling", "text": "Patients aged 17+ require preauthorization for scaling beyond 4 units in a 12-month period." }
+      },
+      "requiredEvidence": ["perio_chart_6pt"]
+    },
+    {
+      "code": "43426",
+      "description": "Scaling — 6 units",
+      "category": "periodontal",
+      "unitValue": 6,
+      "preauth": {
+        "type": "units_exceed",
+        "threshold": 4,
+        "windowMonths": 12,
+        "appliesFromAge": 17,
+        "codes": ["43421", "43422", "43423", "43424", "43425", "43426"],
+        "citation": { "ref": "CDCP Benefits Grid §4.3 — Extra scaling", "text": "Patients aged 17+ require preauthorization for scaling beyond 4 units in a 12-month period." }
+      },
+      "requiredEvidence": ["perio_chart_6pt"]
+    },
+    {
+      "code": "33401",
+      "description": "Root canal retreatment, one canal",
+      "category": "endodontic",
+      "requiresSite": true,
+      "preauth": { "type": "always", "citation": { "ref": "CDCP Benefits Grid §4.4.2 — Endodontic retreatment", "text": "Endodontic retreatment requires preauthorization." } },
+      "requiredEvidence": ["radiograph"],
+      "frequencyCaps": [
+        {
+          "id": "cdcp-endo-retx-tooth-1-lifetime",
+          "scope": "site",
+          "max": 1,
+          "windowMonths": 600,
+          "citation": { "ref": "CDCP Benefits Grid §4.4.3 — Retreatment frequency", "text": "One endodontic retreatment per tooth per lifetime." }
+        }
+      ]
+    },
+    {
+      "code": "33111",
+      "description": "Root canal therapy, one canal",
+      "category": "endodontic",
+      "requiresSite": true,
+      "preauth": { "type": "never", "citation": { "ref": "CDCP Benefits Grid §4.4.1 — Standard endodontics", "text": "Standard root canal therapy does not require preauthorization; submit as a regular claim." } }
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "N05",
+      "label": "Implant-supported crowns and implant services are not an eligible CDCP benefit",
+      "codes": ["79601", "79611", "79931"],
+      "citation": { "ref": "CDCP Exclusions List — N05", "text": "Implant-retained crowns and related implant services are excluded from CDCP coverage." }
+    }
+  ]
+}
