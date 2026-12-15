@@ -28,7 +28,11 @@ import { crownCodeFor, toothByNumber } from "@/lib/ui/odontogram";
 import { useDictation } from "@/lib/ui/use-dictation";
 import { downloadPdf, generateSubmissionPacketPdf } from "@/lib/pdf-generator";
 import { LocalBrowserStorageAdapter } from "@/lib/storage/adapter";
-import { deidentifiedTitle, estimatedValueCadFor } from "@/lib/tracker/pipeline";
+import {
+  deidentifiedTitle,
+  ensurePipelineSeeded,
+  estimatedValueCadFor,
+} from "@/lib/tracker/pipeline";
 import type { EvidenceKind, EvaluationItem, ItemStatus, PolicyPack } from "@/rules/schema";
 import type { Studio } from "@/lib/ui/use-studio";
 import { Odontogram } from "@/components/Odontogram";
@@ -648,7 +652,11 @@ function CopilotPanel({ studio }: { studio: Studio }) {
 
   /** Persists the de-identified case (tokenized notes, generated title). */
   const saveToTracker = async () => {
-    const adapter = new LocalBrowserStorageAdapter();
+    const store = typeof window !== "undefined" ? window.localStorage : undefined;
+    const adapter = new LocalBrowserStorageAdapter(store);
+    // Ensure the demo starter pipeline exists before the first Studio save,
+    // so saving from the Studio first still preserves the 4 demo cases.
+    await ensurePipelineSeeded(adapter, store);
     const existing = await adapter.list();
     const now = new Date().toISOString();
     await adapter.save({

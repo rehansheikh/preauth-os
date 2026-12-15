@@ -6,13 +6,17 @@ import {
 } from "@/lib/storage/adapter";
 import {
   appealDaysRemaining,
+  clearPipelineData,
   deidentifiedTitle,
+  ensurePipelineSeeded,
   estimatedValueCadFor,
   nextStatuses,
   PIPELINE_SEEDS,
+  PIPELINE_INIT_FLAG_KEY,
   pipelineKpis,
   packShortLabel,
   readinessScoreFor,
+  resetDemoPipeline,
   urgentDeadlineDays,
   validityDaysRemaining,
 } from "@/lib/tracker/pipeline";
@@ -124,6 +128,49 @@ describe("pipeline seeds & helpers", () => {
     const scores = PIPELINE_SEEDS.map(readinessScoreFor).filter((s) => s !== null) as number[];
     expect(kpis.avgReadiness).toBe(Math.round(scores.reduce((a, b) => a + b, 0) / scores.length));
     expect(kpis.avgReadiness).toBeGreaterThan(0);
+  });
+
+  it("seed-once flag: clear + re-init stays empty, reset restores the 4 seeds", async () => {
+    const store = memoryStore();
+    const adapter = new LocalBrowserStorageAdapter(store);
+    const userCase = StoredCaseSchema.parse({
+      ...legacyRecord,
+      id: "user-1",
+      status: "ready",
+      estimatedValueCad: 500,
+    });
+
+    // First init on empty storage seeds the 4 demo cases exactly once.
+    await ensurePipelineSeeded(adapter, store);
+    expect(await adapter.list()).toHaveLength(4);
+    expect(store.getItem(PIPELINE_INIT_FLAG_KEY)).toBe("seeded");
+
+    // Remounting (re-init) never duplicates.
+    await ensurePipelineSeeded(adapter, store);
+    expect(await adapter.list()).toHaveLength(4);
+
+    // Saving a Studio case first on a fresh browser: ensure runs before the
+    // save, so the demo cases are preserved alongside the user's case.
+    const freshStore = memoryStore();
+    const freshAdapter = new LocalBrowserStorageAdapter(freshStore);
+    await ensurePipelineSeeded(freshAdapter, freshStore);
+    await freshAdapter.save(userCase);
+    await ensurePipelineSeeded(freshAdapter, freshStore);
+    expect(await freshAdapter.list()).toHaveLength(5);
+
+    // Clear All Local Data arms the "cleared" flag: re-init stays empty.
+    await clearPipelineData(adapter, store);
+    expect(await adapter.list()).toHaveLength(0);
+    expect(store.getItem(PIPELINE_INIT_FLAG_KEY)).toBe("cleared");
+    await ensurePipelineSeeded(adapter, store);
+    expect(await adapter.list()).toHaveLength(0);
+
+    // Reset Demo Pipeline restores exactly the 4 seeds and re-arms the flag.
+    await resetDemoPipeline(adapter, store);
+    expect(await adapter.list()).toHaveLength(4);
+    expect(store.getItem(PIPELINE_INIT_FLAG_KEY)).toBe("seeded");
+    await ensurePipelineSeeded(adapter, store);
+    expect(await adapter.list()).toHaveLength(4);
   });
 
   it("walks the status lifecycle Draft → Ready → Submitted → Approved/Denied", () => {

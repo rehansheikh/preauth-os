@@ -18,10 +18,12 @@ import {
 import { LocalBrowserStorageAdapter, type PipelineStatus, type StoredCase } from "@/lib/storage/adapter";
 import {
   appealDaysRemaining,
+  clearPipelineData,
+  ensurePipelineSeeded,
   nextStatuses,
-  PIPELINE_SEEDS,
   pipelineKpis,
   readinessScoreFor,
+  resetDemoPipeline,
   STATUS_LABELS,
   validityDaysRemaining,
 } from "@/lib/tracker/pipeline";
@@ -42,7 +44,9 @@ interface PipelineTrackerProps {
 }
 
 export function PipelineTracker({ studio, onOpenAppeals }: PipelineTrackerProps) {
-  const adapter = useMemo(() => new LocalBrowserStorageAdapter(), []);
+  // The flag store must be the same storage the cases live in.
+  const store = typeof window !== "undefined" ? window.localStorage : undefined;
+  const adapter = useMemo(() => new LocalBrowserStorageAdapter(store), [store]);
   const [records, setRecords] = useState<StoredCase[]>([]);
   const [booted, setBooted] = useState(false);
   const [filter, setFilter] = useState<PipelineStatus | "all">("all");
@@ -51,16 +55,13 @@ export function PipelineTracker({ studio, onOpenAppeals }: PipelineTrackerProps)
 
   useEffect(() => {
     void (async () => {
-      let list = await adapter.list();
-      if (list.length === 0) {
-        // First run: seed the synthetic demo pipeline (fictional, Zero-PHI).
-        for (const seed of PIPELINE_SEEDS) await adapter.save(seed);
-        list = await adapter.list();
-      }
-      setRecords(list);
+      // Seeds the demo pipeline exactly once (skipped forever once the user
+      // clears all local data).
+      await ensurePipelineSeeded(adapter, store);
+      setRecords(await adapter.list());
       setBooted(true);
     })();
-  }, [adapter]);
+  }, [adapter, store]);
 
   const refresh = async () => setRecords(await adapter.list());
 
@@ -92,13 +93,12 @@ export function PipelineTracker({ studio, onOpenAppeals }: PipelineTrackerProps)
   };
 
   const resetDemo = async () => {
-    await adapter.clear();
-    for (const seed of PIPELINE_SEEDS) await adapter.save(seed);
+    await resetDemoPipeline(adapter, store);
     await refresh();
   };
 
   const clearAll = async () => {
-    await adapter.clear();
+    await clearPipelineData(adapter, store);
     await refresh();
   };
 
@@ -224,15 +224,15 @@ export function PipelineTracker({ studio, onOpenAppeals }: PipelineTrackerProps)
                     <td className="px-3 py-3 text-slate-600">{score !== null ? `${score}/100` : "—"}</td>
                     <td className="px-3 py-3">
                       {validity !== null && (
-                        <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium ${validity < 15 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
+                        <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium ${validity < 0 ? "bg-rose-100 text-rose-800" : validity < 15 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
                           <Clock className="h-3 w-3" aria-hidden />
-                          validity {validity}d
+                          {validity < 0 ? `validity expired ${Math.abs(validity)}d ago` : `validity ${validity}d`}
                         </span>
                       )}
                       {appeal !== null && (
-                        <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium ${appeal < 15 ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"}`}>
+                        <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium ${appeal < 0 ? "bg-rose-100 text-rose-800" : appeal < 15 ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"}`}>
                           <AlarmClock className="h-3 w-3" aria-hidden />
-                          appeal {appeal}d left
+                          {appeal < 0 ? `appeal expired ${Math.abs(appeal)}d ago` : `appeal ${appeal}d left`}
                         </span>
                       )}
                       {validity === null && appeal === null && <span className="text-slate-400">—</span>}

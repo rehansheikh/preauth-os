@@ -106,3 +106,12 @@ No raw prompts, API keys or billing data (see `CLAUDE.md`).
 **Model / Outcome**
 - Claude Code + Fireworks Nexus, **Ultra-fast mode** (Nexus Auto: Open + Closed).
 - ✅ `npm test` (151/151, incl. payer-gateway contract tests and tracker/DSO aggregation tests) · `npm run lint` · `npm run typecheck` · `npm run build`; prod smoke test: all tabs render, zero placeholders, APIs healthy.
+
+---
+
+## Sprint 6.1 — 2026-12-15 — Sprint-6 Polish Fixes
+
+- Pipeline seeding is now one-time via a `preauthos:pipeline:init` flag (`seeded` | `cleared`): `ensurePipelineSeeded` runs on tracker mount and before a Studio save, Clear All Local Data stays empty across tab switches, Reset Demo restores the 4 seeds (unit-tested).
+- PayloadInspector shows a sandbox acknowledgement only while it still matches the active payload (`ackState.key === payload.segmentPreview`) — editing the case or Fix Gap clears stale acks.
+- Past deadlines render as "expired Nd ago" instead of negative days.
+- ✅ npm test (152/152) · lint · typecheck · build all green.

@@ -2,7 +2,7 @@ import { addDaysIso, addMonthsIso, evaluateCase } from "@/rules/engine";
 import { getPack } from "@/rules/packs";
 import { ILLUSTRATIVE_FEE_GUIDES } from "@/lib/copay-calculator";
 import { daysRemaining } from "@/lib/ui/appeal-utils";
-import type { StoredCase } from "@/lib/storage/adapter";
+import type { KeyValueStore, StorageAdapter, StoredCase } from "@/lib/storage/adapter";
 import type { CaseInput, PolicyPack } from "@/rules/schema";
 
 /**
@@ -134,6 +134,52 @@ export function pipelineKpis(records: readonly StoredCase[], todayIso: string): 
 // ---------------------------------------------------------------------------
 // Synthetic starter pipeline (fictional, de-identified)
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// One-time demo seeding (persisted via a flag in the same KeyValueStore the
+// cases live in, so tab switches and Studio-first saves behave consistently)
+// ---------------------------------------------------------------------------
+
+export const PIPELINE_INIT_FLAG_KEY = "preauthos:pipeline:init";
+export type PipelineInitFlag = "seeded" | "cleared";
+
+type PipelineStore = Pick<StorageAdapter, "list" | "save" | "clear">;
+
+/**
+ * Seeds the 4 demo starter cases exactly once per browser: only when the
+ * init flag is absent AND no cases exist yet. "cleared" means the user
+ * removed all local data — demo cases are never resurrected automatically.
+ */
+export async function ensurePipelineSeeded(
+  adapter: PipelineStore,
+  store?: KeyValueStore,
+): Promise<void> {
+  const flag = store?.getItem(PIPELINE_INIT_FLAG_KEY) ?? null;
+  if (flag !== null) return; // "seeded" (done once) or "cleared" (stay empty)
+  if ((await adapter.list()).length === 0) {
+    for (const seed of PIPELINE_SEEDS) await adapter.save(seed);
+  }
+  store?.setItem(PIPELINE_INIT_FLAG_KEY, "seeded");
+}
+
+/** "Reset Demo Pipeline": wipe, restore the 4 seeds, re-arm the flag. */
+export async function resetDemoPipeline(
+  adapter: PipelineStore,
+  store?: KeyValueStore,
+): Promise<void> {
+  await adapter.clear();
+  for (const seed of PIPELINE_SEEDS) await adapter.save(seed);
+  store?.setItem(PIPELINE_INIT_FLAG_KEY, "seeded");
+}
+
+/** "Clear All Local Data": wipe and remember the user's choice. */
+export async function clearPipelineData(
+  adapter: PipelineStore,
+  store?: KeyValueStore,
+): Promise<void> {
+  await adapter.clear();
+  store?.setItem(PIPELINE_INIT_FLAG_KEY, "cleared");
+}
 
 const T0 = "2026-10-01T14:00:00.000Z";
 

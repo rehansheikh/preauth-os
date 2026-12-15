@@ -35,7 +35,7 @@ export function PayloadInspector({
   tokenizedNotes,
   attachmentCount,
 }: PayloadInspectorProps) {
-  const [ack, setAck] = useState<PredeterminationAck | null>(null);
+  const [ackState, setAckState] = useState<{ key: string; ack: PredeterminationAck } | null>(null);
   const [running, setRunning] = useState(false);
 
   const payload = useMemo(
@@ -49,7 +49,14 @@ export function PayloadInspector({
     [open, pack, caseInput, evaluation, attachmentCount, tokenizedNotes],
   );
 
+  // Guard against stale acknowledgements: an ack is only shown while the
+  // payload it was generated from is still the active payload (editing the
+  // case or clicking Fix Gap invalidates it immediately).
+  const activeAck =
+    payload !== null && ackState?.key === payload.segmentPreview ? ackState.ack : null;
+
   const runRoundTrip = async () => {
+    if (!payload) return;
     setRunning(true);
     try {
       const gateway = new SandboxPayerGateway();
@@ -60,7 +67,7 @@ export function PayloadInspector({
         attachmentCount,
         tokenizedNotes,
       });
-      setAck(result);
+      setAckState({ key: payload.segmentPreview, ack: result });
     } finally {
       setRunning(false);
     }
@@ -127,28 +134,28 @@ export function PayloadInspector({
               )}
               Run Sandbox Round-Trip
             </button>
-            {ack && (
+            {activeAck && (
               <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                {ack.latencyMs}ms · Sandbox
+                {activeAck.latencyMs}ms · Sandbox
               </span>
             )}
           </div>
 
-          {ack && (
-            <div className={`mt-3 rounded-lg border p-3 ${STATUS_TONE[ack.status]}`} role="status">
+          {activeAck && (
+            <div className={`mt-3 rounded-lg border p-3 ${STATUS_TONE[activeAck.status]}`} role="status">
               <p className="text-sm font-semibold">
-                Simulated acknowledgement — {ack.status.replace("_", " ")}
-                {ack.denialCode ? ` (${ack.denialCode})` : ""} · txn {ack.transactionCode} · ref{" "}
-                <span className="font-mono">{ack.referenceId}</span>
+                Simulated acknowledgement — {activeAck.status.replace("_", " ")}
+                {activeAck.denialCode ? ` (${activeAck.denialCode})` : ""} · txn {activeAck.transactionCode} · ref{" "}
+                <span className="font-mono">{activeAck.referenceId}</span>
               </p>
-              <p className="mt-1 text-xs">{ack.message}</p>
-              {ack.approvalValidUntil && (
+              <p className="mt-1 text-xs">{activeAck.message}</p>
+              {activeAck.approvalValidUntil && (
                 <p className="mt-1 text-xs">
-                  Decision {ack.decisionDate} — approval valid until {ack.approvalValidUntil}.
+                  Decision {activeAck.decisionDate} — approval valid until {activeAck.approvalValidUntil}.
                 </p>
               )}
               <pre className="mt-2 overflow-x-auto rounded-md bg-white/70 p-2 font-mono text-[10px] leading-4 text-slate-600">
-                {ack.responsePreview}
+                {activeAck.responsePreview}
               </pre>
             </div>
           )}
