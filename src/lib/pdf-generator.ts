@@ -321,8 +321,8 @@ export interface ExecutiveReportInput {
   /** Provenance banner — e.g. "MY CLINIC (LIVE) ..." or "DSO NETWORK (ILLUSTRATIVE DEMO)". */
   provenance: string;
   kpis: { label: string; value: string }[];
-  /** Live mode: outcome funnel counts. */
-  funnel?: { label: string; count: number }[];
+  /** Live mode: outcome funnel entries, pre-formatted (counts and the first-pass rate as "NN%"). */
+  funnel?: { label: string; value: string }[];
   /** Live mode: side-by-side benchmark rows (never blended). */
   comparison?: { metric: string; mine: string; network: string }[];
   denialDrivers: { label: string; display: string }[];
@@ -348,15 +348,20 @@ export function generateExecutiveReportPdf(input: ExecutiveReportInput): jsPDF {
   });
 
   // Provenance banner (Rule 8: the report states exactly which dataset it is).
+  // Wrapped to the content width with a dynamically sized box so long
+  // provenance strings never overflow the right edge.
   const bannerColor: [number, number, number] =
     input.mode === "live" ? [15, 118, 110] : [180, 83, 9];
-  d.doc.setFillColor(input.mode === "live" ? 240 : 255, input.mode === "live" ? 253 : 251, input.mode === "live" ? 250 : 235);
-  d.doc.rect(MARGIN, d.y - 2, CONTENT_W, 22, "F");
   d.doc.setFont("helvetica", "bold");
   d.doc.setFontSize(8.5);
+  const bannerLines = d.doc.splitTextToSize(input.provenance, CONTENT_W - 12) as string[];
+  const bannerLineH = 11;
+  const bannerH = bannerLines.length * bannerLineH + 10;
+  d.doc.setFillColor(input.mode === "live" ? 240 : 255, input.mode === "live" ? 253 : 251, input.mode === "live" ? 250 : 235);
+  d.doc.rect(MARGIN, d.y - 2, CONTENT_W, bannerH, "F");
   d.doc.setTextColor(bannerColor[0], bannerColor[1], bannerColor[2]);
-  d.doc.text(input.provenance, MARGIN + 6, d.y + 12);
-  d.y += 30;
+  bannerLines.forEach((line, i) => d.doc.text(line, MARGIN + 6, d.y + 12 + i * bannerLineH));
+  d.y += bannerH + 8;
 
   // KPI row (4 across).
   const kpiW = (CONTENT_W - 18) / 4;
@@ -377,7 +382,7 @@ export function generateExecutiveReportPdf(input: ExecutiveReportInput): jsPDF {
 
   if (input.funnel && input.funnel.length > 0) {
     heading(d, "Outcome funnel");
-    text(d, input.funnel.map((f) => `${f.label}: ${f.count}`).join("   |   "), { size: 9.5 });
+    text(d, input.funnel.map((f) => `${f.label}: ${f.value}`).join("   |   "), { size: 9.5 });
   }
 
   if (input.comparison && input.comparison.length > 0) {

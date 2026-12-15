@@ -380,12 +380,12 @@ describe("executive report PDF (smoke)", () => {
         { label: "Avg Readiness Score", value: "72/100" },
       ],
       funnel: [
-        { label: "Draft", count: 1 },
-        { label: "Ready", count: 1 },
-        { label: "Submitted", count: 1 },
-        { label: "Approved", count: 1 },
-        { label: "Denied", count: 1 },
-        { label: "First-pass rate", count: 50 },
+        { label: "Draft", value: "1" },
+        { label: "Ready", value: "1" },
+        { label: "Submitted", value: "1" },
+        { label: "Approved", value: "1" },
+        { label: "Denied", value: "1" },
+        { label: "First-pass rate", value: "50%" },
       ],
       comparison: [
         { metric: "First-pass approval rate", mine: "50%", network: "86%" },

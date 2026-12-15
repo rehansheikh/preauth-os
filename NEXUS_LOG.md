@@ -133,3 +133,11 @@ No raw prompts, API keys or billing data (see `CLAUDE.md`).
 **Model / Outcome**
 - Claude Code + Fireworks Nexus — Nexus routed both the product/analytics brainstorming and the implementation under **Ultra-fast mode** (Nexus Auto: Open + Closed).
 - ✅ `npm test` (168/168, incl. 16 new analytics tests) · `npm run lint` · `npm run typecheck` · `npm run build`; prod smoke test: renamed tab + Studio intact, API healthy.
+
+---
+
+## Sprint 7.1 — 2026-12-15 — Sprint-7 Polish Fixes
+
+- Executive PDF: funnel entries are pre-formatted strings (first-pass rate renders as "50%" or "N/A"), DSO arrows passed to jsPDF as ASCII "->" (no Helvetica mojibake), provenance banner wraps with a dynamic box height.
+- TrendChart left padding widened to 64 so CAD axis labels never clip at x = 0.
+- ✅ npm test (168/168) · lint · typecheck · build all green.

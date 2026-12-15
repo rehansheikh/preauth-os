@@ -178,7 +178,8 @@ export function TrendChart({
   }
   const width = 560;
   const height = 150;
-  const pad = { top: 14, right: 12, bottom: 22, left: 44 };
+  // left padding fits right-aligned CAD labels like "$1,890.00" without clipping at x = 0
+  const pad = { top: 14, right: 12, bottom: 22, left: 64 };
   const max = Math.max(1, ...series.flatMap((s) => s.values));
   const x = (i: number) => pad.left + (i / (labels.length - 1)) * (width - pad.left - pad.right);
   const y = (v: number) => height - pad.bottom - (v / max) * (height - pad.top - pad.bottom);

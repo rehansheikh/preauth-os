@@ -66,7 +66,9 @@ export function DsoDashboard() {
       mode: "network",
       generatedAt: new Date().toISOString().slice(0, 10),
       provenance: `DSO NETWORK (ILLUSTRATIVE DEMO) - fictional 15-clinic dataset, filtered: Province=${province}, PMS=${pms} (${clinics.length} clinics)`,
-      kpis: kpiCards.map((k) => ({ label: k.label, value: k.value })),
+      // jsPDF's built-in Helvetica has no glyph for the Unicode arrow (→), so
+      // the PDF receives the ASCII form ("->"); the on-screen cards keep →.
+      kpis: kpiCards.map((k) => ({ label: k.label, value: k.value.replace(/\u2192/g, "->") })),
       denialDrivers: drivers.map((drv) => ({
         label: drv.label,
         display: `${drv.count} clinic${drv.count === 1 ? "" : "s"} (${drv.percent}%)`,
