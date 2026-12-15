@@ -37,3 +37,34 @@ No raw prompts, API keys or billing data (see `CLAUDE.md`).
 **Model / Outcome**
 - Claude Code + Fireworks Nexus (Nexus Auto: Open + Closed).
 - ✅ `npm test` · `npm run lint` · `npm run typecheck` · `npm run build` all pass.
+
+---
+
+## Sprint 3 — 2026-12-15 — Phase 2 Hero UI (Readiness Studio)
+
+**Feature**
+- App shell: sticky header with brand mark, live 4-pack policy switcher and demo role switcher (Dentist / Front Desk / DSO HQ, zero login); 5-tab navigation with clean Sprint 4/5 placeholders; persistent non-SaMD + illustrative-fee footer.
+- Interactive 32-tooth Canadian FDI odontogram (SVG, accessible labels/tooltips, status colors incl. prior crown <8 yrs, implant/N05, missing, selected) that drives live `evaluateCase()` re-runs; HCAI pack swaps it for an OCF-18 body-region selector.
+- Readiness Studio: 3 one-click demo scenarios + New Case reset; clinical input panel (PHI fields badged Browser-Local Only, pack-driven procedure & evidence-age inputs, prior-history chips, notes with Web Speech dictation that degrades gracefully); live readiness gauge + cited pass/warn/fail/info checklist with 1-click Fix Gap buttons (failing evidence jumps red → green).
+- Privacy Shield inspector: split Local Clinic View (PHI) vs Outbound AI Payload (Zero-PHI) with color-highlighted tokens, plus a live "Test Server Firewall" button that demonstrates the real HTTP 422 rejection (identifier types only).
+- AI Copilot: Run Server Lint and Generate Submission Narrative on scrubbed payloads, measured latency pills (Fireworks / Deterministic Fallback), locally re-hydrated editable narrative via `restorePhi()`, 1-click copy.
+- Engine items now carry structured `evidenceKind` so Fix Gap targets the exact check.
+
+**Model / Outcome**
+- Claude Code + Fireworks Nexus, **Ultra-fast mode** (Nexus Auto: Open + Closed).
+- ✅ `npm test` (91/91) · `npm run lint` · `npm run typecheck` · `npm run build` all pass.
+- Prod smoke test: studio renders with all panels; unredacted demo payload → live HTTP 422.
+
+---
+
+## Sprint 4 — 2026-12-15 — Sprint-3 PR Review Fixes (Hero UI)
+
+**Feature**
+- Studio case mapping extracted to a pure `case-input` module; site-less history entries (e.g. scaling 43424) are preserved and demo-extra-scaling again triggers pre-auth.
+- Multi-procedure seeds now evaluate every line: demo-crown-46 runs both the core (25711) and crown (27211), showing the stale radiograph on both plus the crown's missing 6-pt perio chart; primary stays editable via the dropdown and linked lines toggle/exclude cleanly (site sync keeps same-tooth lines together).
+- Privacy Shield token colors fixed: `tokenClass` now strips both brackets and index suffixes (moved to `highlight.ts`, unit-tested) so every PHI type renders its distinct color.
+- Hygiene: "PHY"→"PHI" placeholder typo fixed; copilot lint/narrative state resets on case/pack switch or New Case (panel keyed on a caseKey counter — no setState-in-effect); /api/narrative HTTP and network errors surface inline; the identifier header is no longer duplicated when seed notes already carry identifiers (inline mentions like "Mr. Avery" preserved).
+
+**Model / Outcome**
+- Claude Code + Fireworks Nexus (Nexus Auto: Open + Closed).
+- ✅ `npm test` (100/100, incl. 10 new regression tests) · `npm run lint` · `npm run typecheck` · `npm run build` all pass.

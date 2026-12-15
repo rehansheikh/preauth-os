@@ -315,6 +315,8 @@ export interface EvaluationItem {
     | "prerequisite";
   message: string;
   citation?: Citation;
+  /** Set on `rule: "evidence"` items: which evidence kind the check is about. */
+  evidenceKind?: EvidenceKind;
 }
 
 export interface FrequencyViolation {

@@ -13,6 +13,8 @@ export interface SeedCase {
   input: CaseInputRaw;
   /** Raw (pre-scrub) notes with FICTIONAL identifiers. */
   rawNotes: string;
+  /** FICTIONAL patient identifiers for the demo PHI fields. */
+  patient: { name: string; dob: string; memberId: string; phone: string; postal: string };
   appeal?: { denialReason: string; denialCode?: string; decisionDate: string };
 }
 
@@ -44,6 +46,7 @@ export const SEED_CASES: readonly SeedCase[] = [
       "Patient: Jordan Avery, DOB: 1974-03-18, CDCP ID 12345678901. Call (416) 555-0199 or jordan.avery@example.com. Postal code M5V 2T6. " +
       "Mr. Avery reports pain on biting at 46. Existing PFM crown (approx. 9 yrs) shows open distal margin with recurrent caries; " +
       "mesio-lingual cusp fractured. Remaining coronal structure insufficient to retain a crown without a core. Tooth vital, no periapical findings.",
+    patient: { name: "Jordan Avery", dob: "1974-03-18", memberId: "12345678901", phone: "(416) 555-0199", postal: "M5V 2T6" },
   },
   {
     id: "demo-extra-scaling",
@@ -62,6 +65,7 @@ export const SEED_CASES: readonly SeedCase[] = [
       "Pt: Priya Raman, born on 12/07/1982, member 987 6543 2109, phone 647-555-0142. " +
       "6-point charting shows generalized 5–6 mm probing depths with bleeding on probing in all sextants and heavy subgingival calculus. " +
       "Four units of scaling completed 5 months ago; residual calculus and persistent inflammation. Requesting 4 additional units.",
+    patient: { name: "Priya Raman", dob: "1982-12-07", memberId: "98765432109", phone: "647-555-0142", postal: "M4C 1B2" },
   },
   {
     id: "demo-n05-appeal",
@@ -80,6 +84,7 @@ export const SEED_CASES: readonly SeedCase[] = [
       "Client: Marguerite Tremblay, Date of Birth: March 9, 1959, ID 55512345678, email m.tremblay@example.org, H2X 1Y4. " +
       "Implant at 36 placed privately in 2023 and osseointegrated. Patient cannot tolerate a removable partial due to severe gag reflex documented over two attempts. " +
       "Requesting review of the denial given the absence of a tolerable covered alternative.",
+    patient: { name: "Marguerite Tremblay", dob: "1959-03-09", memberId: "55512345678", phone: "514-555-0100", postal: "H2X 1Y4" },
     appeal: {
       denialReason: "Implant-supported crowns are not an eligible benefit under the plan.",
       denialCode: "N05",
