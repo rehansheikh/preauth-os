@@ -4,17 +4,17 @@ import { useRef, useState } from "react";
 import { FileWarning, ImagePlus, Loader2, ScanLine, XCircle } from "lucide-react";
 import {
   generateSampleRadiograph,
-  MAX_IMAGE_BYTES,
   readFileHeader,
   sanitizeImageFile,
   validateImage,
   type Attachment,
 } from "@/lib/image-sanitizer";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 
-const REJECTION_TEXT: Record<string, string> = {
-  mime_not_allowed: "Only JPEG and PNG images are accepted.",
-  oversize: `File exceeds the ${Math.round(MAX_IMAGE_BYTES / 1024 / 1024)} MB limit.`,
-  header_mismatch: "File contents do not match its image type (magic-byte check failed).",
+const REJECTION_KEYS: Record<string, "upload.mimeErr" | "upload.oversizeErr" | "upload.headerErr"> = {
+  mime_not_allowed: "upload.mimeErr",
+  oversize: "upload.oversizeErr",
+  header_mismatch: "upload.headerErr",
 };
 
 interface AttachmentUploaderProps {
@@ -29,6 +29,7 @@ export function AttachmentUploader({ attachments, onAdd, onRemove, defaultTooth 
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useI18n();
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -41,14 +42,14 @@ export function AttachmentUploader({ attachments, onAdd, onRemove, defaultTooth 
         const header = await readFileHeader(file);
         const validation = validateImage({ mime: file.type, sizeBytes: file.size, header });
         if (!validation.ok) {
-          setError(`${file.name}: ${REJECTION_TEXT[validation.reason]}`);
+          setError(`${file.name}: ${t(REJECTION_KEYS[validation.reason] ?? "upload.headerErr")}`);
           continue;
         }
         const sanitized = await sanitizeImageFile(file);
         onAdd(sanitized);
       }
     } catch {
-      setError("Could not process the image. Try a different file.");
+      setError(t("upload.genericErr"));
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -62,9 +63,7 @@ export function AttachmentUploader({ attachments, onAdd, onRemove, defaultTooth 
 
   return (
     <div>
-      <p className="text-xs font-medium text-slate-600">
-        Radiographs / photos (JPEG/PNG, max 5 MB, EXIF stripped in-browser)
-      </p>
+      <p className="text-xs font-medium text-slate-600">{t("upload.heading")}</p>
       <div className="mt-1.5 flex flex-wrap items-center gap-2">
         <input
           ref={inputRef}
@@ -81,7 +80,7 @@ export function AttachmentUploader({ attachments, onAdd, onRemove, defaultTooth 
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-teal-500 hover:bg-teal-50 disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <ImagePlus className="h-3.5 w-3.5" aria-hidden />}
-          Upload Attachment
+          {t("upload.button")}
         </button>
         <button
           type="button"
@@ -89,7 +88,7 @@ export function AttachmentUploader({ attachments, onAdd, onRemove, defaultTooth 
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-teal-500 hover:bg-teal-50"
         >
           <ScanLine className="h-3.5 w-3.5" aria-hidden />
-          Attach Sample Synthetic X-Ray
+          {t("upload.sample")}
         </button>
       </div>
 

@@ -141,3 +141,18 @@ No raw prompts, API keys or billing data (see `CLAUDE.md`).
 - Executive PDF: funnel entries are pre-formatted strings (first-pass rate renders as "50%" or "N/A"), DSO arrows passed to jsPDF as ASCII "->" (no Helvetica mojibake), provenance banner wraps with a dynamic box height.
 - TrendChart left padding widened to 64 so CAD axis labels never clip at x = 0.
 - ✅ npm test (168/168) · lint · typecheck · build all green.
+
+---
+
+## Sprint 8 — 2026-12-15 — Bilingual EN/FR UI + Front-Desk Privacy Blur
+
+**Feature**
+- Typed i18n catalog (`src/lib/i18n/messages.ts`): `Locale = "en" | "fr"`, `fr` typed `Record<MessageKey, string>` so key parity is enforced at compile time; ~180 keys of natural Canadian dental/healthcare French (Studio de conformité, Estimateur de co-paiement, Appels de refus, Suivi des préautorisations, Masquer les RPS, Zéro-RPS, RPCS/FRC-18 terminology); `{name}` placeholder `fmt()` helper.
+- `LocaleProvider` persists `preauthos:locale` via `useSyncExternalStore` (server snapshot "en" → zero hydration mismatches, no setState-in-effect), syncs `document.documentElement.lang`, and syncs across tabs via storage events; regulatory footer extracted to a client `<RegulatoryFooter />` that translates live.
+- Header: accessible `EN | FR` segmented toggle plus a "Blur PHI / Masquer les RPS" front-desk privacy button bound to Ctrl/Cmd+Shift+L; patient identifier fields and the Privacy Shield's Local Clinic View blur (`blur-sm select-none`) with an amber "Privacy screen active" badge.
+- UI chrome translated across all 5 tabs (tabs, roles, headings, CTAs, KPI labels, status badges, provenance pills, empty states, disclaimers, uploader errors, appeal decoder texts, DSO banner/table, payload inspector); Co-Pay consent PDF button matching the active language becomes primary teal; French mode shows the citation-language note next to the checklist. Engine messages, pack citations and API contracts unchanged (all prior tests intact).
+- New `tests/i18n.test.ts` (11 tests): key parity, non-empty strings, exact French terms + accent coverage, t() fallback safety, fmt() substitution.
+
+**Model / Outcome**
+- Claude Code + Fireworks Nexus, **Ultra-fast mode** (Nexus Auto: Open + Closed).
+- ✅ `npm test` (179/179, prior 168 intact) · `npm run lint` · `npm run typecheck` · `npm run build`; prod smoke test: SSR defaults to EN (server snapshot), toggle + Blur PHI render, `<html lang>` managed client-side.

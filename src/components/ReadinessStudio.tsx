@@ -22,11 +22,13 @@ import {
 } from "lucide-react";
 import { restorePhi } from "@/lib/phi-scrubber";
 import { CROWN_CODES } from "@/lib/ui/case-input";
-import { FRESH_AGE_MONTHS, fixLabel } from "@/lib/ui/fix-gap";
+import { FRESH_AGE_MONTHS } from "@/lib/ui/fix-gap";
 import { latencyPill, verdictMeta } from "@/lib/ui/format";
 import { crownCodeFor, toothByNumber } from "@/lib/ui/odontogram";
 import { useDictation } from "@/lib/ui/use-dictation";
 import { downloadPdf, generateSubmissionPacketPdf } from "@/lib/pdf-generator";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { LocalBrowserStorageAdapter } from "@/lib/storage/adapter";
 import {
   deidentifiedTitle,
@@ -40,19 +42,27 @@ import { PrivacyShieldView, type FirewallResult } from "@/components/PrivacyShie
 import { AttachmentUploader } from "@/components/AttachmentUploader";
 import { PayloadInspector } from "@/components/PayloadInspector";
 
-const EVIDENCE_FIELD_LABELS: Partial<Record<EvidenceKind, string>> = {
-  radiograph: "Radiograph age (months)",
-  perio_chart_6pt: "6-Point Perio Chart age (months)",
-  treatment_plan: "Treatment plan age (months)",
-  assessment_report: "Assessment report age (months)",
-  intraoral_photo: "Intraoral photo age (months)",
-  referral: "Referral age (months)",
+const ROLE_HINTS: Record<Studio["role"], MessageKey> = {
+  dentist: "roleHint.dentist",
+  "front-desk": "roleHint.frontDesk",
+  "dso-hq": "roleHint.dso",
 };
 
-const ROLE_HINTS: Record<Studio["role"], string> = {
-  dentist: "Full clinical input",
-  "front-desk": "Simplified intake — clinical fields stay editable",
-  "dso-hq": "Multi-site oversight view (demo)",
+/** Evidence-kind → i18n key (all six kinds exist in the catalog). */
+const EVIDENCE_LABEL_KEYS: Record<EvidenceKind, MessageKey> = {
+  radiograph: "evidence.radiograph",
+  perio_chart_6pt: "evidence.perio_chart_6pt",
+  treatment_plan: "evidence.treatment_plan",
+  assessment_report: "evidence.assessment_report",
+  intraoral_photo: "evidence.intraoral_photo",
+  referral: "evidence.referral",
+  clinical_narrative: "evidence.clinical_narrative",
+};
+
+/** Fix-gap label per evidence kind. */
+const FIXGAP_LABEL_KEYS: Partial<Record<EvidenceKind, MessageKey>> = {
+  radiograph: "fixgap.radiograph",
+  perio_chart_6pt: "fixgap.perio_chart_6pt",
 };
 
 const STATUS_ICON: Record<ItemStatus, typeof CheckCircle2> = {
@@ -129,8 +139,12 @@ function ChecklistItem({
   item: EvaluationItem;
   onFixGap: (kind: EvidenceKind) => void;
 }) {
+  const { t } = useI18n();
   const Icon = STATUS_ICON[item.status];
   const fixable = item.rule === "evidence" && item.status === "fail" && item.evidenceKind !== undefined;
+  const fixLabel = item.evidenceKind
+    ? t(FIXGAP_LABEL_KEYS[item.evidenceKind] ?? "fixgap.generic")
+    : "";
   return (
     <li className="flex gap-2 py-1.5">
       <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${STATUS_TEXT[item.status]}`} aria-hidden />
@@ -152,7 +166,7 @@ function ChecklistItem({
             className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-teal-700 px-2 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-teal-800"
           >
             <Sparkles className="h-3 w-3" aria-hidden />
-            Fix Gap — {fixLabel(item.evidenceKind as EvidenceKind)}
+            {t("fixgap.prefix")} {fixLabel}
           </button>
         )}
       </div>
@@ -160,8 +174,9 @@ function ChecklistItem({
   );
 }
 
-export function ReadinessStudio({ studio }: { studio: Studio }) {
+export function ReadinessStudio({ studio, phiBlurred = false }: { studio: Studio; phiBlurred?: boolean }) {
   const { state, pack, evaluation, scrubbed, rawText } = studio;
+  const { t, locale } = useI18n();
 
   const dictation = useDictation((text) =>
     studio.patch({ notes: state.notes ? `${state.notes} ${text}` : text }),
@@ -259,7 +274,7 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
     <div className="flex flex-col gap-4">
       {/* Demo scenarios */}
       <section aria-label="Demo scenarios" className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium uppercase tracking-wide text-slate-500">One-click demos</span>
+        <span className="text-xs font-medium uppercase tracking-wide text-slate-500">{t("studio.demos")}</span>
         {studio.seedCases.map((seed) => (
           <button
             key={seed.id}
@@ -277,7 +292,7 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
         >
           <RotateCcw className="h-3 w-3" aria-hidden />
-          New Case
+          {t("studio.newCase")}
         </button>
       </section>
 
@@ -285,51 +300,58 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
         {/* LEFT — Clinical input */}
         <section aria-label="Clinical input" className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-900">Clinical Input</h2>
+            <h2 className="text-sm font-semibold text-slate-900">{t("studio.title")}</h2>
             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
-              {ROLE_HINTS[studio.role]}
+              {t(ROLE_HINTS[studio.role])}
             </span>
           </div>
 
-          <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <div className="relative mt-4">
+            {phiBlurred && (
+              <span className="absolute -top-2 right-2 z-10 rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                {t("privacy.active")}
+              </span>
+            )}
+            <div className={`rounded-lg border border-slate-200 bg-slate-50 p-3 ${phiBlurred ? "blur-sm select-none" : ""}`}>
             <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
               <Lock className="h-3 w-3" aria-hidden />
-              Patient identifiers — Browser-Local Only
+              {t("studio.identifiers")}
             </p>
             <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Field label="Patient name" htmlFor="p-name">
+              <Field label={t("studio.fieldName")} htmlFor="p-name">
                 <input id="p-name" className={inputClass} value={studio.patient.name}
                   onChange={(e) => studio.setPatient({ name: e.target.value })} autoComplete="off" />
               </Field>
-              <Field label="Date of birth" htmlFor="p-dob">
+              <Field label={t("studio.fieldDob")} htmlFor="p-dob">
                 <input id="p-dob" type="date" className={inputClass} value={studio.patient.dob}
                   onChange={(e) => studio.setPatient({ dob: e.target.value })} />
               </Field>
-              <Field label="CDCP / Member ID" htmlFor="p-id">
+              <Field label={t("studio.fieldId")} htmlFor="p-id">
                 <input id="p-id" className={inputClass} value={studio.patient.memberId}
                   onChange={(e) => studio.setPatient({ memberId: e.target.value })} autoComplete="off" />
               </Field>
-              <Field label="Phone" htmlFor="p-phone">
+              <Field label={t("studio.fieldPhone")} htmlFor="p-phone">
                 <input id="p-phone" type="tel" className={inputClass} value={studio.patient.phone}
                   onChange={(e) => studio.setPatient({ phone: e.target.value })} autoComplete="off" />
               </Field>
-              <Field label="Postal code" htmlFor="p-postal">
+              <Field label={t("studio.fieldPostal")} htmlFor="p-postal">
                 <input id="p-postal" className={inputClass} value={studio.patient.postal}
                   onChange={(e) => studio.setPatient({ postal: e.target.value })} autoComplete="off" />
               </Field>
             </div>
+            </div>
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Field label="Patient age" htmlFor="p-age">
+            <Field label={t("studio.fieldAge")} htmlFor="p-age">
               <input id="p-age" type="number" min={0} max={120} className={inputClass} value={state.patientAge}
                 onChange={(e) => studio.patch({ patientAge: Number(e.target.value) || 0 })} />
             </Field>
-            <Field label="Quantity" htmlFor="p-qty">
+            <Field label={t("studio.fieldQty")} htmlFor="p-qty">
               <input id="p-qty" type="number" min={1} max={50} className={inputClass} value={state.quantity}
                 onChange={(e) => studio.patch({ quantity: Math.max(1, Number(e.target.value) || 1) })} />
             </Field>
-            <Field label="Co-pay tier" htmlFor="p-tier">
+            <Field label={t("studio.fieldTier")} htmlFor="p-tier">
               <select id="p-tier" className={inputClass} value={state.copayTierId}
                 onChange={(e) => studio.patch({ copayTierId: e.target.value })}>
                 {pack.copayTiers.map((t) => (
@@ -340,10 +362,10 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
           </div>
 
           <div className="mt-3">
-            <Field label="Procedure" htmlFor="p-proc">
+            <Field label={t("studio.fieldProcedure")} htmlFor="p-proc">
               <select id="p-proc" className={inputClass} value={state.procedureCode}
                 onChange={(e) => studio.patch({ procedureCode: e.target.value })}>
-                {["Covered procedures", "Excluded codes"].map((group) => {
+                {[t("studio.groupCovered"), t("studio.groupExcluded")].map((group) => {
                   const options = procOptions.filter((o) => o.group === group);
                   if (options.length === 0) return null;
                   return (
@@ -358,7 +380,7 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
             </Field>
             {state.linkedProcedures.length > 0 && (
               <div className="mt-2">
-                <p className="text-xs font-medium text-slate-600">Linked procedure lines</p>
+                <p className="text-xs font-medium text-slate-600">{t("studio.linked")}</p>
                 <ul className="mt-1.5 flex flex-wrap gap-1.5">
                   {state.linkedProcedures.map((l, i) => (
                     <li key={`${l.code}-${i}`}
@@ -417,7 +439,7 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
               onToggleMissing={toggleMissing}
             />
             <div className="mt-3">
-              <Field label="Site / Tooth / Region" htmlFor="p-site">
+              <Field label={t("studio.site")} htmlFor="p-site">
                 <input id="p-site" className={inputClass} value={state.site} placeholder="e.g. 46, UR, LUMBAR"
                   onChange={(e) => setSite(e.target.value)} />
               </Field>
@@ -426,7 +448,7 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
 
           <div className="mt-4 grid grid-cols-2 gap-3">
             {pack.evidenceGates.map((gate) => (
-              <Field key={gate.kind} label={EVIDENCE_FIELD_LABELS[gate.kind] ?? `${gate.kind} age (months)`} htmlFor={`ev-${gate.kind}`}>
+              <Field key={gate.kind} label={t(EVIDENCE_LABEL_KEYS[gate.kind])} htmlFor={`ev-${gate.kind}`}>
                 <input
                   id={`ev-${gate.kind}`}
                   type="number"
@@ -445,7 +467,7 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
 
           {state.history.length > 0 && (
             <div className="mt-4">
-              <p className="text-xs font-medium text-slate-600">Prior history</p>
+              <p className="text-xs font-medium text-slate-600">{t("studio.history")}</p>
               <ul className="mt-1.5 flex flex-wrap gap-1.5">
                 {state.history.map((h, i) => (
                   <li key={`${h.code}-${h.site}-${i}`}
@@ -469,9 +491,9 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
 
           <div className="mt-4">
             <div className="flex items-end justify-between gap-2">
-              <Field label="Clinical notes" htmlFor="p-notes" >
+              <Field label={t("studio.notes")} htmlFor="p-notes" >
                 <span className="text-[11px] font-normal text-slate-400">
-                  Identifiers are tokenized before anything leaves the browser
+                  {t("studio.notesNotice")}
                 </span>
               </Field>
               {dictation.supported && (
@@ -486,7 +508,7 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
                   }`}
                 >
                   <Mic className="h-3.5 w-3.5" aria-hidden />
-                  {dictation.listening ? "Stop dictation" : "Dictate"}
+                  {dictation.listening ? t("studio.stopDictation") : t("studio.dictate")}
                 </button>
               )}
             </div>
@@ -494,7 +516,7 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
               id="p-notes"
               rows={4}
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm leading-6 text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none"
-              placeholder="Clinical findings, charting notes… (PHI is auto-tokenized)"
+              placeholder={t("studio.notesPlaceholder")}
               value={state.notes}
               onChange={(e) => studio.patch({ notes: e.target.value })}
             />
@@ -513,30 +535,35 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
         {/* RIGHT — Readiness, Privacy Shield, AI Copilot */}
         <div className="flex flex-col gap-4">
           <section aria-label="Pre-authorization readiness" className="rounded-xl border border-slate-200 bg-white p-4">
-            <h2 className="text-sm font-semibold text-slate-900">Pre-Auth Readiness</h2>
+            <h2 className="text-sm font-semibold text-slate-900">{t("readiness.title")}</h2>
             <div className="mt-3 flex items-center gap-4">
               <ScoreGauge score={evaluation.readinessScore} tone={meta.tone} />
               <div>
                 <p className={`text-lg font-semibold ${STATUS_TEXT[evaluation.verdict === "ready" ? "pass" : evaluation.verdict === "no_preauth_needed" ? "info" : evaluation.verdict === "needs_attention" ? "warn" : "fail"]}`}>
-                  {meta.label}
+                  {t(`verdict.${evaluation.verdict}` as MessageKey)}
                 </p>
-                <p className="mt-0.5 text-xs leading-5 text-slate-500">{meta.hint}</p>
+                <p className="mt-0.5 text-xs leading-5 text-slate-500">
+                  {t(`verdict.${evaluation.verdict}.hint` as MessageKey)}
+                </p>
                 {evaluation.copay && (
                   <p className="mt-1.5 text-xs text-slate-600">
-                    Co-pay tier:{" "}
+                    {t("readiness.copayTier")}{" "}
                     <span className="font-semibold">{evaluation.copay.copayPercent}%</span>{" "}
                     <span className="text-slate-400">({evaluation.copay.tierId})</span>
                   </p>
                 )}
                 {evaluation.preauthRequired.length > 0 && (
                   <p className="mt-1.5 text-xs text-slate-600">
-                    Pre-auth required:{" "}
+                    {t("readiness.preauthRequired")}{" "}
                     <span className="font-mono font-semibold">{evaluation.preauthRequired.join(", ")}</span>
                   </p>
                 )}
               </div>
             </div>
 
+            {locale === "fr" && (
+              <p className="mt-2 text-[11px] italic text-slate-400">{t("readiness.frNote")}</p>
+            )}
             <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100 pt-1">
               {evaluation.items.map((item) => (
                 <ChecklistItem
@@ -546,12 +573,12 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
                 />
               ))}
               {evaluation.items.length === 0 && (
-                <li className="py-3 text-sm text-slate-500">No checks to show — pick a procedure.</li>
+                <li className="py-3 text-sm text-slate-500">{t("readiness.noChecks")}</li>
               )}
             </ul>
           </section>
 
-          <PrivacyShieldView rawText={rawText} scrubbed={scrubbed} onFirewallTest={testFirewall} />
+          <PrivacyShieldView rawText={rawText} scrubbed={scrubbed} onFirewallTest={testFirewall} phiBlurred={phiBlurred} />
 
           {/* Keyed on caseKey: switching demo cases, packs or New Case remounts
               the panel, clearing stale lint/narrative state cleanly. */}
@@ -568,6 +595,7 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
  */
 function CopilotPanel({ studio }: { studio: Studio }) {
   const { caseInput, scrubbed, pack, evaluation } = studio;
+  const { t } = useI18n();
   const [lint, setLint] = useState<{ latencyMs: number; ok: boolean; error?: string } | null>(null);
   const [lintLoading, setLintLoading] = useState(false);
   const [narrativeAi, setNarrativeAi] = useState<{ provider: string; latencyMs: number } | null>(null);
@@ -680,10 +708,8 @@ function CopilotPanel({ studio }: { studio: Studio }) {
   return (
     <>
       <section aria-label="AI copilot" className="rounded-xl border border-slate-200 bg-white p-4">
-      <h2 className="text-sm font-semibold text-slate-900">AI Copilot</h2>
-      <p className="mt-0.5 text-xs text-slate-500">
-        Actions run server-side on the scrubbed (Zero-PHI) payload.
-      </p>
+      <h2 className="text-sm font-semibold text-slate-900">{t("copilot.title")}</h2>
+      <p className="mt-0.5 text-xs text-slate-500">{t("copilot.subtitle")}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -692,7 +718,7 @@ function CopilotPanel({ studio }: { studio: Studio }) {
           className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-900 disabled:opacity-50"
         >
           {lintLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Server className="h-3.5 w-3.5" aria-hidden />}
-          Run Server Lint
+          {t("copilot.lint")}
         </button>
         <button
           type="button"
@@ -701,7 +727,7 @@ function CopilotPanel({ studio }: { studio: Studio }) {
           className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-50"
         >
           {narrativeLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />}
-          Generate Submission Narrative
+          {t("copilot.narrative")}
         </button>
         <button
           type="button"
@@ -709,7 +735,7 @@ function CopilotPanel({ studio }: { studio: Studio }) {
           className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-900"
         >
           <FileDown className="h-3.5 w-3.5" aria-hidden />
-          Download Submission Packet (PDF)
+          {t("copilot.packet")}
         </button>
         <button
           type="button"
@@ -717,7 +743,7 @@ function CopilotPanel({ studio }: { studio: Studio }) {
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-teal-500 hover:bg-teal-50"
         >
           <Radio className="h-3.5 w-3.5" aria-hidden />
-          Inspect EDI / API Payload (Sandbox)
+          {t("copilot.inspect")}
         </button>
         <button
           type="button"
@@ -729,7 +755,7 @@ function CopilotPanel({ studio }: { studio: Studio }) {
           }`}
         >
           <Check className="h-3.5 w-3.5" aria-hidden />
-          {savedBadge ? "Saved to Tracker" : "Save to Tracker"}
+          {savedBadge ? t("copilot.saved") : t("copilot.save")}
         </button>
         {lint && !lintLoading && (
           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
@@ -752,16 +778,14 @@ function CopilotPanel({ studio }: { studio: Studio }) {
       {narrativeText && (
         <div className="mt-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-slate-600">
-              Narrative — re-hydrated locally, editable
-            </p>
+            <p className="text-xs font-medium text-slate-600">{t("copilot.narrativeLabel")}</p>
             <button
               type="button"
               onClick={copyNarrative}
               className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
             >
               {copied ? <Check className="h-3 w-3" aria-hidden /> : <Copy className="h-3 w-3" aria-hidden />}
-              {copied ? "Copied" : "Copy Narrative"}
+              {copied ? t("common.copied") : t("copilot.copyNarrative")}
             </button>
           </div>
           <textarea
