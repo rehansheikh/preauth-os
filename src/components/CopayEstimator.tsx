@@ -1,0 +1,300 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import { Calculator, Download, FileWarning, Languages, Upload } from "lucide-react";
+import {
+  CDCP_COPAY_TIERS,
+  estimateCopay,
+  formatCad,
+  ILLUSTRATIVE_FEE_GUIDES,
+  parseFeeCsv,
+  type CopayPercent,
+  type FeeRow,
+  type Province,
+} from "@/lib/copay-calculator";
+import { downloadPdf, generateConsentSheetPdf } from "@/lib/pdf-generator";
+import { ILLUSTRATIVE_FEES_DISCLAIMER } from "@/lib/constants";
+
+const PROVINCES: { id: Province | "ALL"; label: string }[] = [
+  { id: "ON", label: "Ontario" },
+  { id: "BC", label: "British Columbia" },
+  { id: "AB", label: "Alberta" },
+  { id: "CUSTOM", label: "My clinic (imported)" },
+  { id: "ALL", label: "All rows" },
+];
+
+const inputClass =
+  "h-8 w-24 rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-800 focus:border-teal-600 focus:outline-none";
+
+export function CopayEstimator() {
+  const [rows, setRows] = useState<FeeRow[]>([...ILLUSTRATIVE_FEE_GUIDES]);
+  const [province, setProvince] = useState<Province | "ALL">("ON");
+  const [copayPercent, setCopayPercent] = useState<CopayPercent>(40);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [csvErrors, setCsvErrors] = useState<{ line: number; message: string }[] | null>(null);
+  const [clinicName, setClinicName] = useState("");
+  const csvInputRef = useRef<HTMLInputElement>(null);
+
+  const visibleRows = useMemo(
+    () => (province === "ALL" ? rows : rows.filter((r) => r.province === province)),
+    [rows, province],
+  );
+
+  const selectedRows = useMemo(
+    () => visibleRows.filter((r) => selected.has(`${r.province}:${r.code}`)),
+    [visibleRows, selected],
+  );
+  const estimate = useMemo(() => estimateCopay(selectedRows, copayPercent), [selectedRows, copayPercent]);
+
+  const toggle = (key: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+
+  const updateRow = (province_: Province, code: string, field: "payerFee" | "clinicFee", value: string) => {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) return;
+    setRows((prev) => prev.map((r) => (r.province === province_ && r.code === code ? { ...r, [field]: n } : r)));
+  };
+
+  const importCsv = async (file: File | undefined) => {
+    if (!file) return;
+    const text = await file.text();
+    const result = parseFeeCsv(text);
+    if (result.rows.length > 0) {
+      // Imported rows replace the illustrative guide for the clinic's own fees.
+      setRows((prev) => [...prev.filter((r) => r.province !== "CUSTOM"), ...result.rows]);
+      setProvince("CUSTOM");
+      setSelected(new Set());
+    }
+    setCsvErrors(result.errors.length > 0 ? result.errors : null);
+    if (csvInputRef.current) csvInputRef.current.value = "";
+  };
+
+  const downloadConsent = (lang: "en" | "fr") => {
+    if (selectedRows.length === 0) return;
+    const doc = generateConsentSheetPdf({ lang, clinicName, rows: selectedRows, copayPercent });
+    downloadPdf(doc, `preauthos-consent-${lang}.pdf`);
+  };
+
+  const totals = estimate.totals;
+  const waterfall = [
+    { label: "Payer pays", value: totals.payerPays, class: "bg-teal-600" },
+    { label: "Patient co-pay", value: totals.patientCopay, class: "bg-amber-400" },
+    { label: "Balance billing", value: totals.balanceBillingDifference, class: "bg-rose-400" },
+  ];
+  const clinicTotal = Math.max(totals.clinicFee, 1);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <Calculator className="h-4 w-4 text-teal-700" aria-hidden />
+            Co-Pay & Clinic Fee-Guide Estimator
+          </h1>
+          <p className="text-[11px] text-slate-500">{ILLUSTRATIVE_FEES_DISCLAIMER}</p>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+            Fee guide
+            <select
+              value={province}
+              onChange={(e) => setProvince(e.target.value as Province | "ALL")}
+              className="h-8 rounded-md border border-slate-300 bg-white px-2 text-xs"
+            >
+              {PROVINCES.map((p) => (
+                <option key={p.id} value={p.id}>{p.label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+            Co-pay tier
+            <select
+              value={copayPercent}
+              onChange={(e) => setCopayPercent(Number(e.target.value) as CopayPercent)}
+              className="h-8 rounded-md border border-slate-300 bg-white px-2 text-xs"
+            >
+              {CDCP_COPAY_TIERS.map((p) => (
+                <option key={p} value={p}>{p}%</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+            Clinic name
+            <input
+              value={clinicName}
+              onChange={(e) => setClinicName(e.target.value)}
+              placeholder="For the consent PDF"
+              className="h-8 w-44 rounded-md border border-slate-300 bg-white px-2 text-xs"
+            />
+          </label>
+          <input
+            ref={csvInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            onChange={(e) => void importCsv(e.target.files?.[0])}
+          />
+          <button
+            type="button"
+            onClick={() => csvInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-teal-500 hover:bg-teal-50"
+          >
+            <Upload className="h-3.5 w-3.5" aria-hidden />
+            Import Clinic Fee CSV
+          </button>
+        </div>
+
+        {csvErrors && (
+          <div role="alert" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+            <p className="flex items-center gap-1.5 font-semibold">
+              <FileWarning className="h-3.5 w-3.5" aria-hidden />
+              Some CSV lines were skipped:
+            </p>
+            <ul className="mt-1 list-disc pl-5">
+              {csvErrors.slice(0, 5).map((e) => (
+                <li key={e.line}>Line {e.line}: {e.message}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 text-slate-500">
+                <th className="py-2 pr-2 font-medium">Select</th>
+                <th className="py-2 pr-2 font-medium">Procedure</th>
+                <th className="py-2 pr-2 font-medium">Payer grid fee</th>
+                <th className="py-2 pr-2 font-medium">Clinic fee (editable)</th>
+                <th className="py-2 pr-2 font-medium">Payer pays</th>
+                <th className="py-2 pr-2 font-medium">Patient owes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleRows.map((r) => {
+                const key = `${r.province}:${r.code}`;
+                const isSelected = selected.has(key);
+                const line = estimate.lines.find((l) => l.code === r.code && isSelected);
+                return (
+                  <tr key={key} className={`border-b border-slate-100 ${isSelected ? "bg-teal-50/40" : ""}`}>
+                    <td className="py-2 pr-2">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${r.code} ${r.description}`}
+                        checked={isSelected}
+                        onChange={() => toggle(key)}
+                        className="h-4 w-4 accent-teal-700"
+                      />
+                    </td>
+                    <td className="py-2 pr-2">
+                      <span className="font-mono font-semibold text-slate-700">{r.code}</span>{" "}
+                      {r.description}
+                      <span className="ml-1 rounded bg-slate-100 px-1 py-0.5 text-[10px] text-slate-500">{r.province}</span>
+                    </td>
+                    <td className="py-2 pr-2">
+                      <input
+                        aria-label={`Payer grid fee for ${r.code}`}
+                        className={inputClass}
+                        type="number"
+                        min={0}
+                        value={r.payerFee}
+                        onChange={(e) => updateRow(r.province, r.code, "payerFee", e.target.value)}
+                      />
+                    </td>
+                    <td className="py-2 pr-2">
+                      <input
+                        aria-label={`Clinic fee for ${r.code}`}
+                        className={inputClass}
+                        type="number"
+                        min={0}
+                        value={r.clinicFee}
+                        onChange={(e) => updateRow(r.province, r.code, "clinicFee", e.target.value)}
+                      />
+                    </td>
+                    <td className="py-2 pr-2 text-slate-700">{line ? formatCad(line.payerPays) : "-"}</td>
+                    <td className="py-2 pr-2 font-semibold text-rose-700">{line ? formatCad(line.patientOutOfPocket) : "-"}</td>
+                  </tr>
+                );
+              })}
+              {visibleRows.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-4 text-center text-slate-500">
+                    No fee rows for this guide — import a clinic CSV.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-label="Cost waterfall" className="rounded-xl border border-slate-200 bg-white p-4">
+        <h2 className="text-sm font-semibold text-slate-900">Cost waterfall</h2>
+        {selectedRows.length === 0 ? (
+          <p className="mt-2 text-sm text-slate-500">Select one or more procedures to see the estimate.</p>
+        ) : (
+          <>
+            <div className="mt-3 flex h-8 w-full overflow-hidden rounded-lg" role="img" aria-label="Cost breakdown bar">
+              {waterfall
+                .filter((s) => s.value > 0)
+                .map((s) => (
+                  <div
+                    key={s.label}
+                    className={`${s.class} flex items-center justify-center text-[10px] font-semibold text-white`}
+                    style={{ width: `${(s.value / clinicTotal) * 100}%` }}
+                    title={`${s.label}: ${formatCad(s.value)}`}
+                  >
+                    {s.value / clinicTotal > 0.12 ? formatCad(s.value) : ""}
+                  </div>
+                ))}
+            </div>
+            <ul className="mt-3 grid gap-1 text-xs text-slate-600 sm:grid-cols-3">
+              {waterfall.map((s) => (
+                <li key={s.label} className="flex items-center gap-1.5">
+                  <span className={`inline-block h-3 w-3 rounded-sm ${s.class}`} aria-hidden />
+                  {s.label}: <span className="font-semibold">{formatCad(s.value)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800">
+              Total patient out-of-pocket: {formatCad(totals.patientOutOfPocket)}
+              <span className="ml-2 text-xs font-normal text-rose-600">
+                (co-pay {formatCad(totals.patientCopay)} + balance billing {formatCad(totals.balanceBillingDifference)}, clinic total {formatCad(totals.clinicFee)})
+              </span>
+            </p>
+          </>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={selectedRows.length === 0}
+            onClick={() => downloadConsent("en")}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden />
+            Download Consent PDF (EN)
+          </button>
+          <button
+            type="button"
+            disabled={selectedRows.length === 0}
+            onClick={() => downloadConsent("fr")}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-900 disabled:opacity-50"
+          >
+            <Languages className="h-3.5 w-3.5" aria-hidden />
+            Télécharger le consentement (FR)
+          </button>
+          <span className="text-[11px] text-slate-500">
+            Generated entirely in your browser — fees and patient data never touch the server.
+          </span>
+        </div>
+      </section>
+    </div>
+  );
+}

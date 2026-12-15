@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { AppShell, TABS, TabPlaceholder, type TabId } from "@/components/AppShell";
 import { ReadinessStudio } from "@/components/ReadinessStudio";
+import { CopayEstimator } from "@/components/CopayEstimator";
+import { AppealBuilder } from "@/components/AppealBuilder";
 import { useStudio } from "@/lib/ui/use-studio";
 
 export default function Home() {
@@ -21,6 +23,10 @@ export default function Home() {
     >
       {tab === "studio" ? (
         <ReadinessStudio studio={studio} />
+      ) : tab === "copay" ? (
+        <CopayEstimator />
+      ) : tab === "appeals" ? (
+        <AppealBuilder studio={studio} />
       ) : (
         <TabPlaceholder tab={TABS.find((t) => t.id === tab) as (typeof TABS)[number]} />
       )}

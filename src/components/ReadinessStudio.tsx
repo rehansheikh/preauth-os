@@ -8,6 +8,7 @@ import {
   Copy,
   Eye,
   EyeOff,
+  FileDown,
   Info,
   Loader2,
   Lock,
@@ -24,10 +25,12 @@ import { FRESH_AGE_MONTHS, fixLabel } from "@/lib/ui/fix-gap";
 import { latencyPill, verdictMeta } from "@/lib/ui/format";
 import { crownCodeFor, toothByNumber } from "@/lib/ui/odontogram";
 import { useDictation } from "@/lib/ui/use-dictation";
+import { downloadPdf, generateSubmissionPacketPdf } from "@/lib/pdf-generator";
 import type { EvidenceKind, EvaluationItem, ItemStatus, PolicyPack } from "@/rules/schema";
 import type { Studio } from "@/lib/ui/use-studio";
 import { Odontogram } from "@/components/Odontogram";
 import { PrivacyShieldView, type FirewallResult } from "@/components/PrivacyShieldView";
+import { AttachmentUploader } from "@/components/AttachmentUploader";
 
 const EVIDENCE_FIELD_LABELS: Partial<Record<EvidenceKind, string>> = {
   radiograph: "Radiograph age (months)",
@@ -488,6 +491,14 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
               onChange={(e) => studio.patch({ notes: e.target.value })}
             />
           </div>
+
+          <div className="mt-4">
+            <AttachmentUploader
+              attachments={studio.attachments}
+              onAdd={(att) => studio.setAttachments([...studio.attachments, att])}
+              onRemove={(id) => studio.setAttachments(studio.attachments.filter((a) => a.id !== id))}
+            />
+          </div>
         </section>
 
         {/* RIGHT — Readiness, Privacy Shield, AI Copilot */}
@@ -611,6 +622,23 @@ function CopilotPanel({ studio }: { studio: Studio }) {
     }
   };
 
+  /** PDF packet: PHI re-hydrated locally right before rendering — never sent. */
+  const downloadPacket = () => {
+    const doc = generateSubmissionPacketPdf({
+      pack: studio.pack,
+      patient: {
+        name: studio.patient.name,
+        dob: studio.patient.dob,
+        memberId: studio.patient.memberId,
+      },
+      caseInput: studio.caseInput,
+      evaluation: studio.evaluation,
+      narrative: narrativeText,
+      attachments: studio.attachments,
+    });
+    downloadPdf(doc, "preauthos-submission-packet.pdf");
+  };
+
   return (
     <section aria-label="AI copilot" className="rounded-xl border border-slate-200 bg-white p-4">
       <h2 className="text-sm font-semibold text-slate-900">AI Copilot</h2>
@@ -635,6 +663,14 @@ function CopilotPanel({ studio }: { studio: Studio }) {
         >
           {narrativeLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />}
           Generate Submission Narrative
+        </button>
+        <button
+          type="button"
+          onClick={downloadPacket}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-900"
+        >
+          <FileDown className="h-3.5 w-3.5" aria-hidden />
+          Download Submission Packet (PDF)
         </button>
         {lint && !lintLoading && (
           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">

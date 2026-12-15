@@ -7,10 +7,10 @@ import type { StudioRole } from "@/lib/ui/use-studio";
 
 export const TABS = [
   { id: "studio", label: "Readiness Studio", icon: Stethoscope, sprint: null },
-  { id: "copay", label: "Co-Pay Estimator", icon: Calculator, sprint: 4 },
-  { id: "appeals", label: "Denial Appeals", icon: FileX2, sprint: 4 },
-  { id: "tracker", label: "Pre-Auth Tracker", icon: ClipboardList, sprint: 5 },
-  { id: "dso", label: "DSO HQ", icon: Building2, sprint: 5 },
+  { id: "copay", label: "Co-Pay Estimator", icon: Calculator, sprint: null },
+  { id: "appeals", label: "Denial Appeals", icon: FileX2, sprint: null },
+  { id: "tracker", label: "Pre-Auth Tracker", icon: ClipboardList, sprint: 6 },
+  { id: "dso", label: "DSO HQ", icon: Building2, sprint: 6 },
 ] as const;
 
 export type TabId = (typeof TABS)[number]["id"];
