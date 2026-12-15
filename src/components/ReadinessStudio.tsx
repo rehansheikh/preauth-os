@@ -659,6 +659,8 @@ function CopilotPanel({ studio }: { studio: Studio }) {
     await ensurePipelineSeeded(adapter, store);
     const existing = await adapter.list();
     const now = new Date().toISOString();
+    const initialStatus =
+      evaluation.verdict === "ready" || evaluation.verdict === "no_preauth_needed" ? "ready" : "draft";
     await adapter.save({
       id: crypto.randomUUID(),
       title: deidentifiedTitle(caseInput, pack, 101 + existing.length),
@@ -666,7 +668,8 @@ function CopilotPanel({ studio }: { studio: Studio }) {
       updatedAt: now,
       input: caseInput,
       notes: scrubbed.text,
-      status: evaluation.verdict === "ready" || evaluation.verdict === "no_preauth_needed" ? "ready" : "draft",
+      status: initialStatus,
+      statusHistory: [{ status: initialStatus, at: now }],
       estimatedValueCad: estimatedValueCadFor(caseInput),
       packId: pack.id,
     });

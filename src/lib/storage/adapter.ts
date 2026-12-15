@@ -19,6 +19,15 @@ export const StoredCaseSchema = z.object({
   notes: z.string().max(8_000).default(""),
   // --- Pipeline tracking (backward-compatible: all optional with defaults) ---
   status: z.enum(["draft", "ready", "submitted", "approved", "denied"]).default("draft"),
+  /** Append-only lifecycle trail (de-identified: status + timestamp only). */
+  statusHistory: z
+    .array(
+      z.object({
+        status: z.enum(["draft", "ready", "submitted", "approved", "denied"]),
+        at: z.iso.datetime(),
+      }),
+    )
+    .default([]),
   estimatedValueCad: z.number().nonnegative().default(0),
   submittedAt: z.iso.date().optional(),
   decisionDate: z.iso.date().optional(),

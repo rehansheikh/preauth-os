@@ -24,11 +24,12 @@ import { containsRawPhi } from "@/lib/phi-scrubber";
 import { getPack } from "@/rules/packs";
 import { CaseInputSchema, type CaseInput } from "@/rules/schema";
 import {
+  DENIAL_DRIVER_LABELS,
   DSO_CLINICS,
+  dsoDenialDrivers,
   dsoKpis,
   filterClinics,
   sortClinics,
-  denialDriverShares,
 } from "@/lib/dso/network";
 
 const TODAY = "2026-12-15";
@@ -250,19 +251,14 @@ describe("DSO network — filters, sorting, aggregation purity", () => {
     expect(DSO_CLINICS.map((c) => c.id)).toEqual([...DSO_CLINICS].map((c) => c.id));
   });
 
-  it("derives denial-driver shares that sum to ~100%", () => {
-    const shares = denialDriverShares();
-    expect(shares).toHaveLength(5);
-    expect(shares.map((s) => s.label)).toEqual([
-      "Missing pre-op radiograph",
-      "Stale >12 mo X-ray",
-      "Missing 6-pt perio chart",
-      "N05 non-covered implant",
-      "Frequency cap exceeded",
-    ]);
-    const total = shares.reduce((s, x) => s + x.percent, 0);
-    expect(total).toBeGreaterThanOrEqual(99.5);
-    expect(total).toBeLessThanOrEqual(100.5);
-    expect(shares[0].percent).toBeGreaterThan(shares[4].percent);
+  it("derives denial drivers from the clinics passed in (all 15 by default)", () => {
+    const drivers = dsoDenialDrivers(DSO_CLINICS);
+    expect(drivers.length).toBeGreaterThanOrEqual(4);
+    // Counts are clinics whose top driver is that code — they sum to 15.
+    expect(drivers.reduce((s, x) => s + x.count, 0)).toBe(15);
+    expect(drivers.reduce((s, x) => s + x.percent, 0)).toBeCloseTo(100, 0);
+    for (const d of drivers) expect(d.label).toBe(DENIAL_DRIVER_LABELS[d.code] ?? `Other (${d.code})`);
+    expect(drivers[0].count).toBeGreaterThanOrEqual(drivers[1].count);
+    expect(drivers[0].label).toBe("Missing pre-op radiograph");
   });
 });
