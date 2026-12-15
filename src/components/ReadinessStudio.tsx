@@ -6,6 +6,8 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Eye,
+  EyeOff,
   Info,
   Loader2,
   Lock,
@@ -17,6 +19,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { restorePhi } from "@/lib/phi-scrubber";
+import { CROWN_CODES } from "@/lib/ui/case-input";
 import { FRESH_AGE_MONTHS, fixLabel } from "@/lib/ui/fix-gap";
 import { latencyPill, verdictMeta } from "@/lib/ui/format";
 import { crownCodeFor, toothByNumber } from "@/lib/ui/odontogram";
@@ -25,8 +28,6 @@ import type { EvidenceKind, EvaluationItem, ItemStatus, PolicyPack } from "@/rul
 import type { Studio } from "@/lib/ui/use-studio";
 import { Odontogram } from "@/components/Odontogram";
 import { PrivacyShieldView, type FirewallResult } from "@/components/PrivacyShieldView";
-
-const CROWN_CODES = new Set(["27201", "27211", "D2740"]);
 
 const EVIDENCE_FIELD_LABELS: Partial<Record<EvidenceKind, string>> = {
   radiograph: "Radiograph age (months)",
@@ -102,6 +103,14 @@ function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; 
 const inputClass =
   "h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none";
 
+async function post(path: string, body: unknown): Promise<Response> {
+  return fetch(path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
 function ChecklistItem({
   item,
   onFixGap,
@@ -142,18 +151,27 @@ function ChecklistItem({
 
 export function ReadinessStudio({ studio }: { studio: Studio }) {
   const { state, pack, evaluation, scrubbed, rawText } = studio;
-  const [lint, setLint] = useState<{ latencyMs: number; ok: boolean; error?: string } | null>(null);
-  const [lintLoading, setLintLoading] = useState(false);
-  const [narrativeAi, setNarrativeAi] = useState<{ provider: string; latencyMs: number } | null>(null);
-  const [narrativeText, setNarrativeText] = useState("");
-  const [narrativeLoading, setNarrativeLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const dictation = useDictation((text) =>
     studio.patch({ notes: state.notes ? `${state.notes} ${text}` : text }),
   );
 
   const meta = verdictMeta(evaluation.verdict);
+
+  /**
+   * Sets the primary site and moves linked procedure lines that shared the
+   * previous site along with it (e.g. core + crown on the same tooth).
+   */
+  const setSite = (site: string) => {
+    const prev = state.site;
+    studio.patch({
+      site,
+      linkedProcedures:
+        prev !== ""
+          ? state.linkedProcedures.map((l) => (l.site === prev ? { ...l, site } : l))
+          : state.linkedProcedures,
+    });
+  };
 
   const crownHistory = useMemo(
     () =>
@@ -200,13 +218,6 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
     });
   };
 
-  const post = (path: string, body: unknown) =>
-    fetch(path, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
-
   const testFirewall = async (): Promise<FirewallResult | null> => {
     try {
       const res = await post("/api/lint", { case: studio.caseInput, note: rawText });
@@ -214,48 +225,6 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
       return { status: res.status, phiTypes: body.phiTypes, latencyMs: body.latencyMs };
     } catch {
       return { status: 0, error: "network" };
-    }
-  };
-
-  const runLint = async () => {
-    setLintLoading(true);
-    try {
-      const res = await post("/api/lint", { case: studio.caseInput });
-      const body = (await res.json()) as { latencyMs?: number; error?: string };
-      setLint({ latencyMs: body.latencyMs ?? 0, ok: res.ok, error: body.error });
-    } catch {
-      setLint({ latencyMs: 0, ok: false, error: "network" });
-    } finally {
-      setLintLoading(false);
-    }
-  };
-
-  const runNarrative = async () => {
-    setNarrativeLoading(true);
-    try {
-      const res = await post("/api/narrative", { case: studio.caseInput, notes: scrubbed.text });
-      const body = (await res.json()) as {
-        narrative?: string;
-        ai?: { provider: string; latencyMs: number };
-      };
-      if (body.ai && body.narrative !== undefined) {
-        setNarrativeAi(body.ai);
-        // Re-hydrate tokens locally — the vault never left the browser.
-        setNarrativeText(restorePhi(body.narrative, scrubbed.vault));
-      }
-    } finally {
-      setNarrativeLoading(false);
-    }
-  };
-
-  const copyNarrative = async () => {
-    if (!narrativeText) return;
-    try {
-      await navigator.clipboard.writeText(narrativeText);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* clipboard unavailable — user can select the text manually */
     }
   };
 
@@ -376,13 +345,59 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
                 })}
               </select>
             </Field>
+            {state.linkedProcedures.length > 0 && (
+              <div className="mt-2">
+                <p className="text-xs font-medium text-slate-600">Linked procedure lines</p>
+                <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                  {state.linkedProcedures.map((l, i) => (
+                    <li key={`${l.code}-${i}`}
+                      className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] ${
+                        l.enabled
+                          ? "border-teal-300 bg-teal-50 text-teal-800"
+                          : "border-slate-200 bg-slate-50 text-slate-400 line-through"
+                      }`}>
+                      <button
+                        type="button"
+                        aria-pressed={l.enabled}
+                        aria-label={`${l.enabled ? "Exclude" : "Include"} linked procedure ${l.code}`}
+                        onClick={() =>
+                          studio.patch({
+                            linkedProcedures: state.linkedProcedures.map((x, j) =>
+                              j === i ? { ...x, enabled: !x.enabled } : x,
+                            ),
+                          })
+                        }
+                        className="rounded-full p-0.5 hover:bg-white/70"
+                      >
+                        {l.enabled ? <Eye className="h-3 w-3" aria-hidden /> : <EyeOff className="h-3 w-3" aria-hidden />}
+                      </button>
+                      <span className="font-mono font-semibold">{l.code}</span>
+                      <span>{pack.procedures.find((p) => p.code === l.code)?.description ?? "procedure"}</span>
+                      {l.site && <span>· {toothByNumber(l.site)?.label ?? l.site}</span>}
+                      <button
+                        type="button"
+                        aria-label={`Remove linked procedure ${l.code}`}
+                        onClick={() =>
+                          studio.patch({
+                            linkedProcedures: state.linkedProcedures.filter((_, j) => j !== i),
+                          })
+                        }
+                        className="rounded-full p-0.5 text-slate-400 hover:bg-white/70 hover:text-slate-700"
+                      >
+                        <XCircle className="h-3 w-3" aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           <div className="mt-4">
             <Odontogram
               pack={pack}
               selectedSite={state.site}
-              onSelectSite={(site) => studio.patch({ site })}
+              onSelectSite={setSite}
               crownHistory={crownHistory}
               implantSites={implantSites}
               missingTeeth={state.missingTeeth}
@@ -393,7 +408,7 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
             <div className="mt-3">
               <Field label="Site / Tooth / Region" htmlFor="p-site">
                 <input id="p-site" className={inputClass} value={state.site} placeholder="e.g. 46, UR, LUMBAR"
-                  onChange={(e) => studio.patch({ site: e.target.value })} />
+                  onChange={(e) => setSite(e.target.value)} />
               </Field>
             </div>
           </div>
@@ -468,7 +483,7 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
               id="p-notes"
               rows={4}
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm leading-6 text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none"
-              placeholder="Clinical findings, charting notes… (PHY is auto-tokenized)"
+              placeholder="Clinical findings, charting notes… (PHI is auto-tokenized)"
               value={state.notes}
               onChange={(e) => studio.patch({ notes: e.target.value })}
             />
@@ -518,68 +533,150 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
 
           <PrivacyShieldView rawText={rawText} scrubbed={scrubbed} onFirewallTest={testFirewall} />
 
-          <section aria-label="AI copilot" className="rounded-xl border border-slate-200 bg-white p-4">
-            <h2 className="text-sm font-semibold text-slate-900">AI Copilot</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Actions run server-side on the scrubbed (Zero-PHI) payload.
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={runLint}
-                disabled={lintLoading}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-900 disabled:opacity-50"
-              >
-                {lintLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Server className="h-3.5 w-3.5" aria-hidden />}
-                Run Server Lint
-              </button>
-              <button
-                type="button"
-                onClick={runNarrative}
-                disabled={narrativeLoading}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-50"
-              >
-                {narrativeLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />}
-                Generate Submission Narrative
-              </button>
-              {lint && !lintLoading && (
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                  {lint.ok ? `${lint.latencyMs}ms · /api/lint` : `Failed (${lint.error ?? "error"})`}
-                </span>
-              )}
-              {narrativeAi && !narrativeLoading && (
-                <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-800">
-                  {latencyPill(narrativeAi)}
-                </span>
-              )}
-            </div>
-
-            {narrativeText && (
-              <div className="mt-3">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-slate-600">
-                    Narrative — re-hydrated locally, editable
-                  </p>
-                  <button
-                    type="button"
-                    onClick={copyNarrative}
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
-                  >
-                    {copied ? <Check className="h-3 w-3" aria-hidden /> : <Copy className="h-3 w-3" aria-hidden />}
-                    {copied ? "Copied" : "Copy Narrative"}
-                  </button>
-                </div>
-                <textarea
-                  rows={10}
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm leading-6 text-slate-800 focus:border-teal-600 focus:outline-none"
-                  value={narrativeText}
-                  onChange={(e) => setNarrativeText(e.target.value)}
-                />
-              </div>
-            )}
-          </section>
+          {/* Keyed on caseKey: switching demo cases, packs or New Case remounts
+              the panel, clearing stale lint/narrative state cleanly. */}
+          <CopilotPanel key={studio.caseKey} studio={studio} />
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * AI Copilot panel. Owns its lint/narrative state so it can be remounted
+ * (via caseKey) to reset outputs whenever the active case is replaced.
+ */
+function CopilotPanel({ studio }: { studio: Studio }) {
+  const { caseInput, scrubbed } = studio;
+  const [lint, setLint] = useState<{ latencyMs: number; ok: boolean; error?: string } | null>(null);
+  const [lintLoading, setLintLoading] = useState(false);
+  const [narrativeAi, setNarrativeAi] = useState<{ provider: string; latencyMs: number } | null>(null);
+  const [narrativeText, setNarrativeText] = useState("");
+  const [narrativeLoading, setNarrativeLoading] = useState(false);
+  const [narrativeError, setNarrativeError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const runLint = async () => {
+    setLintLoading(true);
+    try {
+      const res = await post("/api/lint", { case: caseInput });
+      const body = (await res.json().catch(() => null)) as { latencyMs?: number; message?: string; error?: string } | null;
+      if (!res.ok) {
+        setLint({ latencyMs: body?.latencyMs ?? 0, ok: false, error: body?.message ?? body?.error ?? `HTTP ${res.status}` });
+      } else {
+        setLint({ latencyMs: body?.latencyMs ?? 0, ok: true });
+      }
+    } catch {
+      setLint({ latencyMs: 0, ok: false, error: "Network error — could not reach /api/lint." });
+    } finally {
+      setLintLoading(false);
+    }
+  };
+
+  const runNarrative = async () => {
+    setNarrativeLoading(true);
+    setNarrativeError(null);
+    try {
+      const res = await post("/api/narrative", { case: caseInput, notes: scrubbed.text });
+      const body = (await res.json().catch(() => null)) as {
+        narrative?: string;
+        ai?: { provider: string; latencyMs: number };
+        message?: string;
+        error?: string;
+      } | null;
+      if (!res.ok || body?.narrative === undefined || !body?.ai) {
+        setNarrativeError(
+          body?.message ?? body?.error ?? `Request failed (HTTP ${res.status}).`,
+        );
+        return;
+      }
+      setNarrativeAi(body.ai);
+      // Re-hydrate tokens locally — the vault never left the browser.
+      setNarrativeText(restorePhi(body.narrative, scrubbed.vault));
+    } catch {
+      setNarrativeError("Network error — could not reach /api/narrative.");
+    } finally {
+      setNarrativeLoading(false);
+    }
+  };
+
+  const copyNarrative = async () => {
+    if (!narrativeText) return;
+    try {
+      await navigator.clipboard.writeText(narrativeText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard unavailable — user can select the text manually */
+    }
+  };
+
+  return (
+    <section aria-label="AI copilot" className="rounded-xl border border-slate-200 bg-white p-4">
+      <h2 className="text-sm font-semibold text-slate-900">AI Copilot</h2>
+      <p className="mt-0.5 text-xs text-slate-500">
+        Actions run server-side on the scrubbed (Zero-PHI) payload.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={runLint}
+          disabled={lintLoading}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-900 disabled:opacity-50"
+        >
+          {lintLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Server className="h-3.5 w-3.5" aria-hidden />}
+          Run Server Lint
+        </button>
+        <button
+          type="button"
+          onClick={runNarrative}
+          disabled={narrativeLoading}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-50"
+        >
+          {narrativeLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />}
+          Generate Submission Narrative
+        </button>
+        {lint && !lintLoading && (
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+            {lint.ok ? `${lint.latencyMs}ms · /api/lint` : `Failed — ${lint.error ?? "error"}`}
+          </span>
+        )}
+        {narrativeAi && !narrativeLoading && (
+          <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-800">
+            {latencyPill(narrativeAi)}
+          </span>
+        )}
+      </div>
+
+      {narrativeError && (
+        <p role="alert" className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          {narrativeError}
+        </p>
+      )}
+
+      {narrativeText && (
+        <div className="mt-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-slate-600">
+              Narrative — re-hydrated locally, editable
+            </p>
+            <button
+              type="button"
+              onClick={copyNarrative}
+              className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
+            >
+              {copied ? <Check className="h-3 w-3" aria-hidden /> : <Copy className="h-3 w-3" aria-hidden />}
+              {copied ? "Copied" : "Copy Narrative"}
+            </button>
+          </div>
+          <textarea
+            rows={10}
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm leading-6 text-slate-800 focus:border-teal-600 focus:outline-none"
+            value={narrativeText}
+            onChange={(e) => setNarrativeText(e.target.value)}
+          />
+        </div>
+      )}
+    </section>
   );
 }

@@ -54,3 +54,17 @@ No raw prompts, API keys or billing data (see `CLAUDE.md`).
 - Claude Code + Fireworks Nexus, **Ultra-fast mode** (Nexus Auto: Open + Closed).
 - ✅ `npm test` (91/91) · `npm run lint` · `npm run typecheck` · `npm run build` all pass.
 - Prod smoke test: studio renders with all panels; unredacted demo payload → live HTTP 422.
+
+---
+
+## Sprint 4 — 2026-12-15 — Sprint-3 PR Review Fixes (Hero UI)
+
+**Feature**
+- Studio case mapping extracted to a pure `case-input` module; site-less history entries (e.g. scaling 43424) are preserved and demo-extra-scaling again triggers pre-auth.
+- Multi-procedure seeds now evaluate every line: demo-crown-46 runs both the core (25711) and crown (27211), showing the stale radiograph on both plus the crown's missing 6-pt perio chart; primary stays editable via the dropdown and linked lines toggle/exclude cleanly (site sync keeps same-tooth lines together).
+- Privacy Shield token colors fixed: `tokenClass` now strips both brackets and index suffixes (moved to `highlight.ts`, unit-tested) so every PHI type renders its distinct color.
+- Hygiene: "PHY"→"PHI" placeholder typo fixed; copilot lint/narrative state resets on case/pack switch or New Case (panel keyed on a caseKey counter — no setState-in-effect); /api/narrative HTTP and network errors surface inline; the identifier header is no longer duplicated when seed notes already carry identifiers (inline mentions like "Mr. Avery" preserved).
+
+**Model / Outcome**
+- Claude Code + Fireworks Nexus (Nexus Auto: Open + Closed).
+- ✅ `npm test` (100/100, incl. 10 new regression tests) · `npm run lint` · `npm run typecheck` · `npm run build` all pass.
