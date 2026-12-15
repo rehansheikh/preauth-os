@@ -74,16 +74,19 @@ export class SlidingWindowRateLimiter {
 }
 
 /**
- * Best-effort client IP. On Vercel `x-forwarded-for` is set by the platform;
- * we take the first hop. Falls back to a shared bucket when unknown.
+ * Best-effort client IP, most-specific proxy header first:
+ * x-vercel-forwarded-for (Vercel) → x-real-ip → x-forwarded-for (first hop).
+ * Falls back to a shared bucket when unknown.
  */
 export function clientIp(headers: Headers): string {
-  const xff = headers.get("x-forwarded-for");
-  if (xff) {
-    const first = xff.split(",")[0]?.trim();
-    if (first) return first;
+  for (const header of ["x-vercel-forwarded-for", "x-real-ip", "x-forwarded-for"]) {
+    const value = headers.get(header);
+    if (value) {
+      const first = value.split(",")[0]?.trim();
+      if (first) return first;
+    }
   }
-  return headers.get("x-real-ip")?.trim() || "unknown";
+  return "unknown";
 }
 
 const globalForLimiter = globalThis as unknown as { __preauthApiLimiter?: SlidingWindowRateLimiter };

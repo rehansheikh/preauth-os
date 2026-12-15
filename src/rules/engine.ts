@@ -304,12 +304,21 @@ function preauthNeeded(
     case "never":
       return { required: false, reason: t.citation.text };
     case "units_exceed": {
-      if (t.appliesFromAge !== undefined && input.patientAge < t.appliesFromAge) {
+      // Age-tiered threshold (e.g. pediatric vs adult scaling) wins over the
+      // base threshold; appliesFromAge is ignored when a tier matches.
+      const tier = t.ageTiers?.find(
+        (x) => input.patientAge >= x.minAge && (x.maxAge === undefined || input.patientAge <= x.maxAge),
+      );
+      if (!tier && t.appliesFromAge !== undefined && input.patientAge < t.appliesFromAge) {
         return {
           required: false,
           reason: `unit threshold applies only from age ${t.appliesFromAge}; patient is ${input.patientAge}.`,
         };
       }
+      const threshold = tier?.threshold ?? t.threshold;
+      const tierLabel = tier
+        ? ` for ages ${tier.maxAge === undefined ? `${tier.minAge}+` : `${tier.minAge}–${tier.maxAge}`}`
+        : "";
       const historyUnits = input.history
         .filter((h) => t.codes.includes(h.code) && h.monthsAgo < t.windowMonths)
         .reduce((s, h) => s + h.quantity * unitValueOf(h.code), 0);
@@ -317,14 +326,14 @@ function preauthNeeded(
         .filter((p) => t.codes.includes(p.code))
         .reduce((s, p) => s + p.quantity * unitValueOf(p.code), 0);
       const total = historyUnits + requestUnits;
-      return total > t.threshold
+      return total > threshold
         ? {
             required: true,
-            reason: `${total} units in ${formatWindow(t.windowMonths)} exceeds the ${t.threshold}-unit threshold.`,
+            reason: `${total} units in ${formatWindow(t.windowMonths)} exceeds the ${threshold}-unit threshold${tierLabel}.`,
           }
         : {
             required: false,
-            reason: `${total} units in ${formatWindow(t.windowMonths)} is within the ${t.threshold}-unit threshold.`,
+            reason: `${total} units in ${formatWindow(t.windowMonths)} is within the ${threshold}-unit threshold${tierLabel}.`,
           };
     }
   }

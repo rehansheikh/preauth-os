@@ -67,6 +67,7 @@ describe("rules engine — CDCP 2026", () => {
       procedures: [{ code: "27201", site: "46" }],
       evidence: [
         { kind: "radiograph", ageMonths: 3 },
+        { kind: "perio_chart_6pt", ageMonths: 2 },
         { kind: "treatment_plan", ageMonths: 1 },
       ],
     });
@@ -82,6 +83,7 @@ describe("rules engine — CDCP 2026", () => {
       procedures: [{ code: "27201", site: "46" }],
       evidence: [
         { kind: "radiograph", ageMonths: 12 },
+        { kind: "perio_chart_6pt", ageMonths: 2 },
         { kind: "treatment_plan", ageMonths: 1 },
       ],
     });
@@ -97,6 +99,7 @@ describe("rules engine — CDCP 2026", () => {
     const missing = r.items.filter((i) => i.rule === "evidence" && i.status === "fail");
     expect(missing.map((m) => m.message)).toEqual([
       expect.stringMatching(/Missing radiograph/),
+      expect.stringMatching(/Missing 6-point periodontal chart/),
       expect.stringMatching(/Missing treatment plan/),
     ]);
   });
@@ -193,11 +196,11 @@ describe("rules engine — CDCP 2026", () => {
     const r = run({
       patientAge: 30,
       procedures: [{ code: "43423" }],
-      evidence: [{ kind: "perio_chart_6pt", ageMonths: 2 }],
+      evidence: [{ kind: "perio_chart_6pt", ageMonths: 2 }, { kind: "radiograph", ageMonths: 3 }],
       history: [{ code: "43422", monthsAgo: 3 }],
     });
     expect(r.preauthRequired).toEqual(["43423"]);
-    expect(r.items.find((i) => i.rule === "evidence")?.status).toBe("pass");
+    expect(r.items.filter((i) => i.rule === "evidence").every((i) => i.status === "pass")).toBe(true);
     expect(r.verdict).toBe("ready");
   });
 
@@ -206,17 +209,35 @@ describe("rules engine — CDCP 2026", () => {
     expect(r.preauthRequired).toEqual([]);
   });
 
-  it("extra scaling: threshold does not apply under age 17", () => {
-    const r = run({ patientAge: 16, procedures: [{ code: "43426" }] });
+  it("extra scaling: pediatric guard — a 14-year-old requesting 2 units triggers pre-auth", () => {
+    const r = run({
+      patientAge: 14,
+      procedures: [{ code: "43422" }],
+      evidence: [{ kind: "perio_chart_6pt", ageMonths: 2 }, { kind: "radiograph", ageMonths: 2 }],
+    });
+    expect(r.preauthRequired).toEqual(["43422"]);
+    expect(r.items.find((i) => i.rule === "preauth" && i.status === "info")?.message).toMatch(
+      /exceeds the 1-unit threshold for ages 12–16/,
+    );
+  });
+
+  it("extra scaling: pediatric guard — ages 0–11 have a 0.5-unit threshold", () => {
+    const r = run({ patientAge: 10, procedures: [{ code: "43421" }] });
+    expect(r.preauthRequired).toEqual(["43421"]);
+    expect(r.noPreauthNotices).toHaveLength(0);
+  });
+
+  it("extra scaling: pediatric guard — a 16-year-old within 1 unit needs no pre-auth", () => {
+    const r = run({ patientAge: 16, procedures: [{ code: "43421" }] });
     expect(r.preauthRequired).toEqual([]);
-    expect(r.noPreauthNotices[0].message).toMatch(/from age 17/);
+    expect(r.noPreauthNotices[0].message).toMatch(/within the 1-unit threshold for ages 12–16/);
   });
 
   it("extra scaling: stale perio chart fails once pre-auth is triggered", () => {
     const r = run({
       patientAge: 45,
       procedures: [{ code: "43426" }],
-      evidence: [{ kind: "perio_chart_6pt", ageMonths: 13 }],
+      evidence: [{ kind: "perio_chart_6pt", ageMonths: 13 }, { kind: "radiograph", ageMonths: 2 }],
     });
     const ev = r.items.find((i) => i.rule === "evidence");
     expect(ev?.status).toBe("fail");

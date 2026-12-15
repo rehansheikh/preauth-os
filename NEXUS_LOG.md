@@ -18,6 +18,22 @@ No raw prompts, API keys or billing data (see `CLAUDE.md`).
 - Security headers (CSP, HSTS, XFO DENY, nosniff, no-referrer), PWA manifest, non-SaMD and illustrative-fee disclaimers, browser-local storage adapter, 3 fictional seed cases.
 
 **Model / Outcome**
-- Built with Claude Code (Claude Opus 5.5) via the Nexus harness.
+- Claude Code + Fireworks Nexus (Nexus Auto: Open + Closed).
 - ✅ `npm test`: 74/74 passing · ✅ `npm run build` · ✅ `npm run lint` · ✅ `tsc --noEmit`
 - Prod smoke test: security headers present; raw PHI → HTTP 422; server logs contain metadata only.
+
+---
+
+## Sprint 2 — 2026-12-15 — PR #1 Code-Review Fixes
+
+**Feature**
+- Prompt-injection hardening: payer-supplied `denialReason` moved out of the trusted `<policy_context>` into a sanitized, untrusted `<denial_reason>` XML block; appeal system prompt now treats `<denial_reason>` and `<clinical_notes>` strictly as data.
+- `Permissions-Policy` microphone relaxed to `(self)` for Sprint 2 voice dictation (Web Speech).
+- CDCP 2026 pack accuracy: crowns now require a 6-point perio chart; extra scaling now requires a radiograph; age-tiered scaling thresholds added (0–11: 0.5 units, 12–16: 1 unit, 17+: 4 units / 12 months) with pediatric unit tests.
+- Fireworks default model updated (`deepseek-v4p1-flash-1017`, ultrafast router noted in `.env.example`).
+- Rate-limiter client IP precedence: `x-vercel-forwarded-for` → `x-real-ip` → `x-forwarded-for`.
+- README clone URL switched to HTTPS; Sprint 1 model attribution corrected.
+
+**Model / Outcome**
+- Claude Code + Fireworks Nexus (Nexus Auto: Open + Closed).
+- ✅ `npm test` · `npm run lint` · `npm run typecheck` · `npm run build` all pass.

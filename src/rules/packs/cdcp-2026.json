@@ -1,7 +1,7 @@
 {
   "id": "cdcp-2026",
   "name": "Canadian Dental Care Plan — 2026 Benefit Rules",
-  "version": "2026.1.0-illustrative",
+  "version": "2026.2.0-illustrative",
   "effectiveDate": "2026-01-01",
   "status": "primary",
   "illustrative": true,
@@ -76,7 +76,7 @@
       "category": "prosthodontic",
       "requiresSite": true,
       "preauth": { "type": "always", "citation": { "ref": "CDCP Benefits Grid §4.6 — Crowns", "text": "All crowns require preauthorization." } },
-      "requiredEvidence": ["radiograph", "treatment_plan"],
+      "requiredEvidence": ["radiograph", "perio_chart_6pt", "treatment_plan"],
       "frequencyCaps": [
         {
           "id": "cdcp-crown-patient-4-10y",
@@ -102,7 +102,7 @@
       "category": "prosthodontic",
       "requiresSite": true,
       "preauth": { "type": "always", "citation": { "ref": "CDCP Benefits Grid §4.6 — Crowns", "text": "All crowns require preauthorization." } },
-      "requiredEvidence": ["radiograph", "treatment_plan"],
+      "requiredEvidence": ["radiograph", "perio_chart_6pt", "treatment_plan"],
       "frequencyCaps": [
         {
           "id": "cdcp-crown-patient-4-10y",
@@ -191,11 +191,25 @@
         "type": "units_exceed",
         "threshold": 4,
         "windowMonths": 12,
-        "appliesFromAge": 17,
         "codes": ["43421", "43422", "43423", "43424", "43425", "43426"],
+        "ageTiers": [
+          {
+            "minAge": 0,
+            "maxAge": 11,
+            "threshold": 0.5,
+            "citation": { "ref": "CDCP Benefits Grid §4.3.1 — Pediatric scaling", "text": "Patients aged 0–11 require preauthorization for scaling beyond 0.5 units in a 12-month period." }
+          },
+          {
+            "minAge": 12,
+            "maxAge": 16,
+            "threshold": 1,
+            "citation": { "ref": "CDCP Benefits Grid §4.3.2 — Youth scaling", "text": "Patients aged 12–16 require preauthorization for scaling beyond 1 unit in a 12-month period." }
+          },
+          { "minAge": 17, "threshold": 4 }
+        ],
         "citation": { "ref": "CDCP Benefits Grid §4.3 — Extra scaling", "text": "Patients aged 17+ require preauthorization for scaling beyond 4 units in a 12-month period." }
       },
-      "requiredEvidence": ["perio_chart_6pt"]
+      "requiredEvidence": ["perio_chart_6pt", "radiograph"]
     },
     {
       "code": "43422",
@@ -206,11 +220,25 @@
         "type": "units_exceed",
         "threshold": 4,
         "windowMonths": 12,
-        "appliesFromAge": 17,
         "codes": ["43421", "43422", "43423", "43424", "43425", "43426"],
+        "ageTiers": [
+          {
+            "minAge": 0,
+            "maxAge": 11,
+            "threshold": 0.5,
+            "citation": { "ref": "CDCP Benefits Grid §4.3.1 — Pediatric scaling", "text": "Patients aged 0–11 require preauthorization for scaling beyond 0.5 units in a 12-month period." }
+          },
+          {
+            "minAge": 12,
+            "maxAge": 16,
+            "threshold": 1,
+            "citation": { "ref": "CDCP Benefits Grid §4.3.2 — Youth scaling", "text": "Patients aged 12–16 require preauthorization for scaling beyond 1 unit in a 12-month period." }
+          },
+          { "minAge": 17, "threshold": 4 }
+        ],
         "citation": { "ref": "CDCP Benefits Grid §4.3 — Extra scaling", "text": "Patients aged 17+ require preauthorization for scaling beyond 4 units in a 12-month period." }
       },
-      "requiredEvidence": ["perio_chart_6pt"]
+      "requiredEvidence": ["perio_chart_6pt", "radiograph"]
     },
     {
       "code": "43423",
@@ -221,11 +249,25 @@
         "type": "units_exceed",
         "threshold": 4,
         "windowMonths": 12,
-        "appliesFromAge": 17,
         "codes": ["43421", "43422", "43423", "43424", "43425", "43426"],
+        "ageTiers": [
+          {
+            "minAge": 0,
+            "maxAge": 11,
+            "threshold": 0.5,
+            "citation": { "ref": "CDCP Benefits Grid §4.3.1 — Pediatric scaling", "text": "Patients aged 0–11 require preauthorization for scaling beyond 0.5 units in a 12-month period." }
+          },
+          {
+            "minAge": 12,
+            "maxAge": 16,
+            "threshold": 1,
+            "citation": { "ref": "CDCP Benefits Grid §4.3.2 — Youth scaling", "text": "Patients aged 12–16 require preauthorization for scaling beyond 1 unit in a 12-month period." }
+          },
+          { "minAge": 17, "threshold": 4 }
+        ],
         "citation": { "ref": "CDCP Benefits Grid §4.3 — Extra scaling", "text": "Patients aged 17+ require preauthorization for scaling beyond 4 units in a 12-month period." }
       },
-      "requiredEvidence": ["perio_chart_6pt"]
+      "requiredEvidence": ["perio_chart_6pt", "radiograph"]
     },
     {
       "code": "43424",
@@ -236,11 +278,25 @@
         "type": "units_exceed",
         "threshold": 4,
         "windowMonths": 12,
-        "appliesFromAge": 17,
         "codes": ["43421", "43422", "43423", "43424", "43425", "43426"],
+        "ageTiers": [
+          {
+            "minAge": 0,
+            "maxAge": 11,
+            "threshold": 0.5,
+            "citation": { "ref": "CDCP Benefits Grid §4.3.1 — Pediatric scaling", "text": "Patients aged 0–11 require preauthorization for scaling beyond 0.5 units in a 12-month period." }
+          },
+          {
+            "minAge": 12,
+            "maxAge": 16,
+            "threshold": 1,
+            "citation": { "ref": "CDCP Benefits Grid §4.3.2 — Youth scaling", "text": "Patients aged 12–16 require preauthorization for scaling beyond 1 unit in a 12-month period." }
+          },
+          { "minAge": 17, "threshold": 4 }
+        ],
         "citation": { "ref": "CDCP Benefits Grid §4.3 — Extra scaling", "text": "Patients aged 17+ require preauthorization for scaling beyond 4 units in a 12-month period." }
       },
-      "requiredEvidence": ["perio_chart_6pt"]
+      "requiredEvidence": ["perio_chart_6pt", "radiograph"]
     },
     {
       "code": "43425",
@@ -251,11 +307,25 @@
         "type": "units_exceed",
         "threshold": 4,
         "windowMonths": 12,
-        "appliesFromAge": 17,
         "codes": ["43421", "43422", "43423", "43424", "43425", "43426"],
+        "ageTiers": [
+          {
+            "minAge": 0,
+            "maxAge": 11,
+            "threshold": 0.5,
+            "citation": { "ref": "CDCP Benefits Grid §4.3.1 — Pediatric scaling", "text": "Patients aged 0–11 require preauthorization for scaling beyond 0.5 units in a 12-month period." }
+          },
+          {
+            "minAge": 12,
+            "maxAge": 16,
+            "threshold": 1,
+            "citation": { "ref": "CDCP Benefits Grid §4.3.2 — Youth scaling", "text": "Patients aged 12–16 require preauthorization for scaling beyond 1 unit in a 12-month period." }
+          },
+          { "minAge": 17, "threshold": 4 }
+        ],
         "citation": { "ref": "CDCP Benefits Grid §4.3 — Extra scaling", "text": "Patients aged 17+ require preauthorization for scaling beyond 4 units in a 12-month period." }
       },
-      "requiredEvidence": ["perio_chart_6pt"]
+      "requiredEvidence": ["perio_chart_6pt", "radiograph"]
     },
     {
       "code": "43426",
@@ -266,11 +336,25 @@
         "type": "units_exceed",
         "threshold": 4,
         "windowMonths": 12,
-        "appliesFromAge": 17,
         "codes": ["43421", "43422", "43423", "43424", "43425", "43426"],
+        "ageTiers": [
+          {
+            "minAge": 0,
+            "maxAge": 11,
+            "threshold": 0.5,
+            "citation": { "ref": "CDCP Benefits Grid §4.3.1 — Pediatric scaling", "text": "Patients aged 0–11 require preauthorization for scaling beyond 0.5 units in a 12-month period." }
+          },
+          {
+            "minAge": 12,
+            "maxAge": 16,
+            "threshold": 1,
+            "citation": { "ref": "CDCP Benefits Grid §4.3.2 — Youth scaling", "text": "Patients aged 12–16 require preauthorization for scaling beyond 1 unit in a 12-month period." }
+          },
+          { "minAge": 17, "threshold": 4 }
+        ],
         "citation": { "ref": "CDCP Benefits Grid §4.3 — Extra scaling", "text": "Patients aged 17+ require preauthorization for scaling beyond 4 units in a 12-month period." }
       },
-      "requiredEvidence": ["perio_chart_6pt"]
+      "requiredEvidence": ["perio_chart_6pt", "radiograph"]
     },
     {
       "code": "33401",

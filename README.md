@@ -35,7 +35,7 @@ Every POST route has Zod validation, a per-IP rate limit, body size limits and t
 ## Getting started
 
 ```bash
-git clone git@github.com:rehansheikh/preauth-os.git
+git clone https://github.com/rehansheikh/preauth-os.git
 cd preauth-os
 npm install
 cp .env.example .env.local   # optional: add FIREWORKS_API_KEY

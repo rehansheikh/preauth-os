@@ -12,9 +12,11 @@ export async function POST(request: Request) {
     if (!pack) throw new UnknownPackError(input.case.packId);
     const evaluation = evaluateCase(pack, input.case);
     const deadline = appealDeadline(pack, input.decisionDate);
+    // Trusted context only. The payer-supplied denial reason is untrusted
+    // free text, so it is passed separately and wrapped in its own
+    // sanitized <denial_reason> block — never merged into <policy_context>.
     const context = [
       policyContext(pack, evaluation),
-      `Denial reason: ${input.denialReason}`,
       input.denialCode ? `Denial code: ${input.denialCode}` : "",
       `Decision date: ${input.decisionDate}; reconsideration deadline: ${deadline} (${pack.appeal.citation.ref})`,
     ]
@@ -25,6 +27,7 @@ export async function POST(request: Request) {
       system: APPEAL_SYSTEM_PROMPT,
       context,
       clinicalNotes: input.notes,
+      denialReason: input.denialReason,
       fallbackText: appealFallback(pack, evaluation, {
         denialReason: input.denialReason,
         denialCode: input.denialCode,

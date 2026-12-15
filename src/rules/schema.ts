@@ -76,12 +76,31 @@ export const FrequencyCapSchema = z.object({
 export type FrequencyCap = z.infer<typeof FrequencyCapSchema>;
 
 /**
+ * An age band overriding the base `units_exceed` threshold.
+ * `maxAge` omitted means "this age and up". Fractions (e.g. 0.5) are allowed
+ * for pediatric thresholds.
+ */
+export const AgeTierSchema = z
+  .object({
+    minAge: z.number().int().min(0).max(120),
+    maxAge: z.number().int().min(0).max(120).optional(),
+    threshold: z.number().nonnegative(),
+    citation: CitationSchema.optional(),
+  })
+  .refine((t) => t.maxAge === undefined || t.maxAge >= t.minAge, {
+    message: "age tier maxAge must be >= minAge",
+  });
+export type AgeTier = z.infer<typeof AgeTierSchema>;
+
+/**
  * Pre-authorization trigger.
  * - `always`: every claim line needs pre-auth.
  * - `never`: pass-through, no pre-auth needed.
  * - `units_exceed`: pre-auth is needed once the units of `codes` in the
- *   trailing `windowMonths` (history + this request) exceed `threshold`,
- *   optionally only for patients aged `appliesFromAge` or older.
+ *   trailing `windowMonths` (history + this request) exceed `threshold`.
+ *   `appliesFromAge` optionally restricts the base threshold to patients of
+ *   that age or older; `ageTiers` (preferred) overrides the threshold per
+ *   age band, e.g. pediatric vs adult scaling limits.
  */
 export const PreauthTriggerSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("always"), citation: CitationSchema }),
@@ -92,6 +111,7 @@ export const PreauthTriggerSchema = z.discriminatedUnion("type", [
     windowMonths: z.number().int().positive(),
     codes: z.array(ProcedureCodeSchema).min(1),
     appliesFromAge: z.number().int().nonnegative().optional(),
+    ageTiers: z.array(AgeTierSchema).min(1).optional(),
     citation: CitationSchema,
   }),
 ]);

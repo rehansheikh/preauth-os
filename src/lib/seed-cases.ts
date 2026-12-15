@@ -21,7 +21,7 @@ export const SEED_CASES: readonly SeedCase[] = [
     id: "demo-crown-46",
     title: "Failing crown — tooth 46",
     summary:
-      "Fractured, recurrently decayed crown on 46 placed 9 years ago. Needs a core and a new crown; radiograph is 14 months old (stale).",
+      "Fractured, recurrently decayed crown on 46 placed 9 years ago. Needs a core and a new crown; radiograph is 14 months old (stale) and no periodontal chart is on file.",
     input: {
       packId: "cdcp-2026",
       patientAge: 52,
@@ -55,7 +55,7 @@ export const SEED_CASES: readonly SeedCase[] = [
       patientAge: 44,
       copayTierId: "tier-0",
       procedures: [{ code: "43424", quantity: 1 }],
-      evidence: [{ kind: "perio_chart_6pt", ageMonths: 2 }],
+      evidence: [{ kind: "perio_chart_6pt", ageMonths: 2 }, { kind: "radiograph", ageMonths: 3 }],
       history: [{ code: "43424", monthsAgo: 5 }],
     },
     rawNotes:
