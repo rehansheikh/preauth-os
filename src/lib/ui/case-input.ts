@@ -71,12 +71,11 @@ function evidenceAgesFromInput(pack: PolicyPack, input: CaseInput): Partial<Reco
 }
 
 /**
- * Loads a seed case: procedures[0] becomes the primary line, the rest become
- * linked (enabled) procedure lines so multi-procedure cases like
- * demo-crown-46 (core + crown) evaluate in full.
+ * Loads a studio state from an engine input + notes: procedures[0] becomes
+ * the primary line, the rest become linked (enabled) procedure lines so
+ * multi-procedure cases like demo-crown-46 (core + crown) evaluate in full.
  */
-export function stateFromSeed(pack: PolicyPack, seed: SeedCase): StudioState {
-  const input = CaseInputSchema.parse(seed.input);
+export function stateFromInput(pack: PolicyPack, input: CaseInput, notes: string): StudioState {
   const [primary, ...rest] = input.procedures;
   return {
     packId: pack.id,
@@ -100,8 +99,12 @@ export function stateFromSeed(pack: PolicyPack, seed: SeedCase): StudioState {
     })),
     existingRestorations: input.existingRestorations.map((r) => ({ ...r })),
     missingTeeth: [],
-    notes: seed.rawNotes,
+    notes,
   };
+}
+
+export function stateFromSeed(pack: PolicyPack, seed: SeedCase): StudioState {
+  return stateFromInput(pack, CaseInputSchema.parse(seed.input), seed.rawNotes);
 }
 
 /** Builds the engine input from studio state. Pure and deterministic. */

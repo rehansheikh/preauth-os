@@ -92,3 +92,17 @@ No raw prompts, API keys or billing data (see `CLAUDE.md`).
 - Bug fixes: New Case now clears attachments; EstimateLine carries `province` and the estimator matches rows by province:code so ALL mode shows per-province math; ON:27211 + ON:25711 preselected on tab open.
 - UX: AppealBuilder keyed on caseKey (stale letters cleared, seeded with the N05 demo denial date/reason); sample X-ray stamps the currently selected tooth.
 - ✅ npm test (123/123) · lint · typecheck · build all green.
+
+---
+
+## Sprint 6 — 2026-12-15 — Phase 4: Payer Gateway, Tracker, DSO HQ — all 5 tabs live
+
+**Feature**
+- Swappable PayerGatewayAdapter + SandboxPayerGateway simulator (simulated: true, disclosure banners, no live-connectivity claims) with deterministic Zod-validated wire serializers: CDAnet v4 Transaction 03/23 (CDCP via Sun Life, Plan 3333333; Sun Life group), X12 278 (US PPO), and HCAI OCF-18. Deterministic sandbox adjudication derived from the rule engine (approved at 100, pending_review with warnings, rejected N05 when blocked) with stable reference IDs and "Run Sandbox Round-Trip" modal in the Studio.
+- Pre-Auth Pipeline Tracker: backward-compatible StoredCaseSchema (status, value, dates, denial code, payer ref), 4 fictional Zero-PHI starter cases across every lifecycle state, live 12-month validity and 60-day appeal countdowns, KPI cards (Dollars at Risk, Approved/Recovered, Urgent <15 days, Avg Readiness), status filter pills, inline Draft→Ready→Submitted→Approved/Denied transitions, Open in Appeals (loads the stored case), Save to Tracker from the Studio, Reset Demo Pipeline and Clear All Local Data.
+- DSO HQ: fictional 15-clinic Canadian dataset (Dentrix/ABELdent/Cleardent across ON/BC/AB/QC) with weighted first-pass approval KPIs (before/after lint), production protected, appeal deadlines, staff hours saved; province + PMS filters, sortable benchmark table, Top Denial Drivers breakdown, clear illustrative-data banner.
+- All 5 tabs live (badges/placeholders removed); DSO HQ role pill switches to the DSO tab and back.
+
+**Model / Outcome**
+- Claude Code + Fireworks Nexus, **Ultra-fast mode** (Nexus Auto: Open + Closed).
+- ✅ `npm test` (151/151, incl. payer-gateway contract tests and tracker/DSO aggregation tests) · `npm run lint` · `npm run typecheck` · `npm run build`; prod smoke test: all tabs render, zero placeholders, APIs healthy.

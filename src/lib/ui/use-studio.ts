@@ -11,9 +11,11 @@ import { type Attachment } from "@/lib/image-sanitizer";
 import {
   buildCaseInput,
   initialStudioState,
+  stateFromInput,
   stateFromSeed,
   type StudioState,
 } from "@/lib/ui/case-input";
+import type { StoredCase } from "@/lib/storage/adapter";
 
 export type StudioRole = "dentist" | "front-desk" | "dso-hq";
 
@@ -49,6 +51,8 @@ export interface Studio {
   setEvidenceAge: (kind: EvidenceKind, age: number | null) => void;
   reset: () => void;
   loadSeed: (seedId: string) => void;
+  /** Loads a de-identified case from the pipeline tracker into the studio. */
+  loadStoredCase: (record: StoredCase) => void;
 }
 
 function seedPackFor(seed: SeedCase): PolicyPack | undefined {
@@ -112,6 +116,24 @@ export function useStudio(initialPackId = DEFAULT_PACK_ID): Studio {
     setActiveAppeal(seed.appeal ?? null);
   }, []);
 
+  const loadStoredCase = useCallback((record: StoredCase) => {
+    const recordPack = getPack(record.input.packId);
+    if (!recordPack) return;
+    setState(stateFromInput(recordPack, record.input, record.notes));
+    setPatientState(EMPTY_PATIENT);
+    setCaseKey((k) => k + 1);
+    setAttachmentsState([]);
+    setActiveAppeal(
+      record.status === "denied" && record.decisionDate
+        ? {
+            denialReason: "Tracked denial from the pipeline.",
+            denialCode: record.denialCode,
+            decisionDate: record.decisionDate,
+          }
+        : null,
+    );
+  }, []);
+
   const caseInput = useMemo(() => buildCaseInput(state, pack), [state, pack]);
 
   const evaluation = useMemo(() => evaluateCase(pack, caseInput), [pack, caseInput]);
@@ -156,5 +178,6 @@ export function useStudio(initialPackId = DEFAULT_PACK_ID): Studio {
     setEvidenceAge,
     reset,
     loadSeed,
+    loadStoredCase,
   };
 }
