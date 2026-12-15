@@ -28,24 +28,36 @@ import {
 } from "@/lib/dso/network";
 import { formatCad } from "@/lib/copay-calculator";
 import { clinicsToCsv, downloadCsvFile } from "@/lib/analytics/export";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
+import { fmt } from "@/lib/i18n/messages";
+import { en } from "@/lib/i18n/messages";
 import { recommendedActions } from "@/lib/analytics/metrics";
 import { downloadPdf, generateExecutiveReportPdf } from "@/lib/pdf-generator";
 
 const PROVINCES: (ProvinceFilter)[] = ["ALL", "ON", "BC", "AB", "QC"];
 const PMS_LIST: PmsFilter[] = ["ALL", "Dentrix", "ABELdent", "Cleardent"];
 
-const COLUMNS: { key: SortKey; label: string; numeric?: boolean }[] = [
-  { key: "name", label: "Clinic" },
-  { key: "province", label: "Province" },
-  { key: "pms", label: "PMS" },
-  { key: "monthlyPreAuths", label: "Monthly pre-auths", numeric: true },
-  { key: "readinessScore", label: "Readiness", numeric: true },
-  { key: "firstPassAfter", label: "First-pass %", numeric: true },
-  { key: "topDenialCode", label: "Top denial" },
-  { key: "revenueAtRiskCad", label: "Revenue at risk", numeric: true },
+const COLUMNS: { key: SortKey; labelKey: "dso.colClinic" | "dso.colProvince" | "dso.colPms" | "dso.colPreauths" | "dso.colReadiness" | "dso.colFirstPass" | "dso.colTopDenial" | "dso.colRevenue"; numeric?: boolean }[] = [
+  { key: "name", labelKey: "dso.colClinic" },
+  { key: "province", labelKey: "dso.colProvince" },
+  { key: "pms", labelKey: "dso.colPms" },
+  { key: "monthlyPreAuths", labelKey: "dso.colPreauths", numeric: true },
+  { key: "readinessScore", labelKey: "dso.colReadiness", numeric: true },
+  { key: "firstPassAfter", labelKey: "dso.colFirstPass", numeric: true },
+  { key: "topDenialCode", labelKey: "dso.colTopDenial" },
+  { key: "revenueAtRiskCad", labelKey: "dso.colRevenue", numeric: true },
 ];
 
+const DRIVER_KEYS: Record<string, "driver.RAD-MISS" | "driver.RAD-STALE" | "driver.PERIO-MISS" | "driver.N05" | "driver.FREQ-CAP"> = {
+  "RAD-MISS": "driver.RAD-MISS",
+  "RAD-STALE": "driver.RAD-STALE",
+  "PERIO-MISS": "driver.PERIO-MISS",
+  N05: "driver.N05",
+  "FREQ-CAP": "driver.FREQ-CAP",
+};
+
 export function DsoDashboard() {
+  const { t } = useI18n();
   const [province, setProvince] = useState<ProvinceFilter>("ALL");
   const [pms, setPms] = useState<PmsFilter>("ALL");
   const [sortKey, setSortKey] = useState<SortKey>("revenueAtRiskCad");
@@ -68,7 +80,8 @@ export function DsoDashboard() {
       provenance: `DSO NETWORK (ILLUSTRATIVE DEMO) - fictional 15-clinic dataset, filtered: Province=${province}, PMS=${pms} (${clinics.length} clinics)`,
       // jsPDF's built-in Helvetica has no glyph for the Unicode arrow (→), so
       // the PDF receives the ASCII form ("->"); the on-screen cards keep →.
-      kpis: kpiCards.map((k) => ({ label: k.label, value: k.value.replace(/\u2192/g, "->") })),
+      // Executive PDF stays English regardless of the UI locale.
+      kpis: kpiCards.map((k) => ({ label: en[k.label], value: k.value.replace(/\u2192/g, "->") })),
       denialDrivers: drivers.map((drv) => ({
         label: drv.label,
         display: `${drv.count} clinic${drv.count === 1 ? "" : "s"} (${drv.percent}%)`,
@@ -86,32 +99,32 @@ export function DsoDashboard() {
     }
   };
 
-  const kpiCards = [
+  const kpiCards: { label: "dso.kpiFirstPass" | "dso.kpiProtected" | "dso.kpiAppeals" | "dso.kpiHours"; value: string; sub: string; icon: typeof Percent; tone: string }[] = [
     {
-      label: "Network First-Pass Approval Rate",
+      label: "dso.kpiFirstPass",
       value: `${kpis.firstPassBefore}% → ${kpis.firstPassAfter}%`,
-      sub: "Before vs. after PreAuthOS lint",
+      sub: t("dso.kpiFirstPassSub"),
       icon: Percent,
       tone: "text-teal-700",
     },
     {
-      label: "Monthly Crown & Denture Production Protected",
+      label: "dso.kpiProtected",
       value: formatCad(kpis.productionProtectedCad),
-      sub: `${kpis.clinicCount} clinic${kpis.clinicCount === 1 ? "" : "s"} in view`,
+      sub: `${kpis.clinicCount} ${t("dso.clinicsInView")}`,
       icon: TrendingUp,
       tone: "text-emerald-700",
     },
     {
-      label: "Active 60-Day Appeal Deadlines",
+      label: "dso.kpiAppeals",
       value: String(kpis.appealDeadlines),
-      sub: "Across the filtered network",
+      sub: t("dso.kpiAppealsSub"),
       icon: ShieldCheck,
       tone: "text-amber-700",
     },
     {
-      label: "Staff Hours Saved / Week",
+      label: "dso.kpiHours",
       value: `${kpis.staffHoursSavedPerWeek}h`,
-      sub: "Reception & treatment coordinators",
+      sub: t("dso.kpiHoursSub"),
       icon: Clock,
       tone: "text-sky-700",
     },
@@ -122,10 +135,7 @@ export function DsoDashboard() {
       <section className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
         <p className="flex items-start gap-2">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          <span>
-            <strong>Illustrative Multi-Clinic Demo Dataset</strong> — Fictional 15-clinic Canadian DSO; not real
-            patient or clinic data. All figures are invented for demonstration.
-          </span>
+          <span>{t("dso.banner")}</span>
         </p>
       </section>
 
@@ -133,7 +143,7 @@ export function DsoDashboard() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
             <Building2 className="h-4 w-4 text-teal-700" aria-hidden />
-            DSO Multi-Clinic HQ
+            {t("dso.title")}
           </h1>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -142,7 +152,7 @@ export function DsoDashboard() {
               className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800"
             >
               <FileDown className="h-3.5 w-3.5" aria-hidden />
-              Download Executive Report PDF
+              {t("common.downloadExecPdf")}
             </button>
             <button
               type="button"
@@ -150,9 +160,9 @@ export function DsoDashboard() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-teal-500 hover:bg-teal-50"
             >
               <Download className="h-3.5 w-3.5" aria-hidden />
-              Export CSV
+              {t("common.exportCsv")}
             </button>
-            <div role="radiogroup" aria-label="Filter by province" className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+            <div role="radiogroup" aria-label={t("dso.filterProvince")} className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               {PROVINCES.map((p) => (
                 <button
                   key={p}
@@ -168,7 +178,7 @@ export function DsoDashboard() {
                 </button>
               ))}
             </div>
-            <div role="radiogroup" aria-label="Filter by PMS" className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+            <div role="radiogroup" aria-label={t("dso.filterPms")} className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               {PMS_LIST.map((p) => (
                 <button
                   key={p}
@@ -202,7 +212,7 @@ export function DsoDashboard() {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <section aria-label="Clinic benchmark table" className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <section aria-label={t("dso.tableAria")} className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table className="w-full min-w-[760px] text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 text-slate-500">
@@ -212,9 +222,9 @@ export function DsoDashboard() {
                       type="button"
                       onClick={() => toggleSort(c.key)}
                       className="inline-flex items-center gap-1 hover:text-slate-800"
-                      aria-label={`Sort by ${c.label}`}
+                      aria-label={fmt(t("dso.sortBy"), { label: t(c.labelKey) })}
                     >
-                      {c.label}
+                      {t(c.labelKey)}
                       {sortKey === c.key &&
                         (sortDir === "asc" ? <ArrowUp className="h-3 w-3" aria-hidden /> : <ArrowDown className="h-3 w-3" aria-hidden />)}
                     </button>
@@ -254,7 +264,7 @@ export function DsoDashboard() {
               {sorted.length === 0 && (
                 <tr>
                   <td colSpan={COLUMNS.length} className="px-3 py-6 text-center text-slate-500">
-                    No clinics match these filters.
+                    {t("dso.noMatch")}
                   </td>
                 </tr>
               )}
@@ -263,18 +273,17 @@ export function DsoDashboard() {
         </section>
 
         <section aria-label="Top denial drivers" className="rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="text-sm font-semibold text-slate-900">Top Denial Drivers — Filtered Network</h2>
-          <p className="mt-0.5 text-[11px] text-slate-500">
-            Derived live from the {clinics.length} clinic{clinics.length === 1 ? "" : "s"} matching the active
-            Province / PMS filters (each clinic&apos;s top driver).
-          </p>
+          <h2 className="text-sm font-semibold text-slate-900">{t("dso.driversTitle")}</h2>
+          <p className="mt-0.5 text-[11px] text-slate-500">{t("dso.driversNote")}</p>
           <ul className="mt-3 flex flex-col gap-3">
             {drivers.map((d) => (
               <li key={d.code}>
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-medium text-slate-700">{d.label}</span>
+                  <span className="font-medium text-slate-700">
+                    {DRIVER_KEYS[d.code] ? t(DRIVER_KEYS[d.code]) : d.label}
+                  </span>
                   <span className="font-semibold text-slate-500">
-                    {d.count} clinic{d.count === 1 ? "" : "s"} · {d.percent}%
+                    {d.count} {t("dso.clinics")} · {d.percent}%
                   </span>
                 </div>
                 <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100">
@@ -286,10 +295,10 @@ export function DsoDashboard() {
               </li>
             ))}
             {drivers.length === 0 && (
-              <li className="text-xs text-slate-500">No clinics match these filters.</li>
+              <li className="text-xs text-slate-500">{t("dso.noMatch")}</li>
             )}
           </ul>
-          <p className="mt-3 text-[11px] text-slate-400">Illustrative filtered distribution (fictional data).</p>
+          <p className="mt-3 text-[11px] text-slate-400">{t("dso.driversFootnote")}</p>
         </section>
       </div>
     </div>

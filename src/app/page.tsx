@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppShell, type TabId } from "@/components/AppShell";
 import { ReadinessStudio } from "@/components/ReadinessStudio";
 import { CopayEstimator } from "@/components/CopayEstimator";
@@ -12,6 +12,20 @@ import { useStudio, type StudioRole } from "@/lib/ui/use-studio";
 export default function Home() {
   const studio = useStudio();
   const [tab, setTab] = useState<TabId>("studio");
+  // Front-desk privacy screen (shared monitors): Ctrl/Cmd+Shift+L toggles the
+  // PHI blur from anywhere in the app.
+  const [phiBlurred, setPhiBlurred] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "l") {
+        event.preventDefault();
+        setPhiBlurred((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   // Role pills act as shortcuts: DSO HQ opens the DSO tab; leaving the DSO
   // role while on the DSO tab returns to the studio. Any tab stays freely
@@ -31,9 +45,11 @@ export default function Home() {
       onRoleChange={handleRoleChange}
       activeTab={tab}
       onTabChange={setTab}
+      phiBlurred={phiBlurred}
+      onTogglePhiBlur={() => setPhiBlurred((v) => !v)}
     >
       {tab === "studio" ? (
-        <ReadinessStudio studio={studio} />
+        <ReadinessStudio studio={studio} phiBlurred={phiBlurred} />
       ) : tab === "copay" ? (
         <CopayEstimator />
       ) : tab === "appeals" ? (

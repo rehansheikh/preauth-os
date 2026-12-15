@@ -13,20 +13,22 @@ import {
   type Province,
 } from "@/lib/copay-calculator";
 import { downloadPdf, generateConsentSheetPdf } from "@/lib/pdf-generator";
-import { ILLUSTRATIVE_FEES_DISCLAIMER } from "@/lib/constants";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 
-const PROVINCES: { id: Province | "ALL"; label: string }[] = [
-  { id: "ON", label: "Ontario" },
-  { id: "BC", label: "British Columbia" },
-  { id: "AB", label: "Alberta" },
-  { id: "CUSTOM", label: "My clinic (imported)" },
-  { id: "ALL", label: "All rows" },
-];
+const PROVINCE_KEYS: Record<Province | "ALL", MessageKey> = {
+  ON: "copay.provON",
+  BC: "copay.provBC",
+  AB: "copay.provAB",
+  CUSTOM: "copay.provCustom",
+  ALL: "copay.provAll",
+};
 
 const inputClass =
   "h-8 w-24 rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-800 focus:border-teal-600 focus:outline-none";
 
 export function CopayEstimator() {
+  const { t, locale } = useI18n();
   const [rows, setRows] = useState<FeeRow[]>([...ILLUSTRATIVE_FEE_GUIDES]);
   const [province, setProvince] = useState<Province | "ALL">("ON");
   const [copayPercent, setCopayPercent] = useState<CopayPercent>(40);
@@ -94,26 +96,26 @@ export function CopayEstimator() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
             <Calculator className="h-4 w-4 text-teal-700" aria-hidden />
-            Co-Pay & Clinic Fee-Guide Estimator
+            {t("copay.title")}
           </h1>
-          <p className="text-[11px] text-slate-500">{ILLUSTRATIVE_FEES_DISCLAIMER}</p>
+          <p className="text-[11px] text-slate-500">{t("footer.regulatory")}</p>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-            Fee guide
+            {t("copay.feeGuide")}
             <select
               value={province}
               onChange={(e) => setProvince(e.target.value as Province | "ALL")}
               className="h-8 rounded-md border border-slate-300 bg-white px-2 text-xs"
             >
-              {PROVINCES.map((p) => (
-                <option key={p.id} value={p.id}>{p.label}</option>
+              {(Object.keys(PROVINCE_KEYS) as (Province | "ALL")[]).map((id) => (
+                <option key={id} value={id}>{t(PROVINCE_KEYS[id])}</option>
               ))}
             </select>
           </label>
           <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-            Co-pay tier
+            {t("studio.fieldTier")}
             <select
               value={copayPercent}
               onChange={(e) => setCopayPercent(Number(e.target.value) as CopayPercent)}
@@ -125,11 +127,11 @@ export function CopayEstimator() {
             </select>
           </label>
           <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-            Clinic name
+            {t("copay.clinicName")}
             <input
               value={clinicName}
               onChange={(e) => setClinicName(e.target.value)}
-              placeholder="For the consent PDF"
+              placeholder={t("copay.clinicPlaceholder")}
               className="h-8 w-44 rounded-md border border-slate-300 bg-white px-2 text-xs"
             />
           </label>
@@ -146,7 +148,7 @@ export function CopayEstimator() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-teal-500 hover:bg-teal-50"
           >
             <Upload className="h-3.5 w-3.5" aria-hidden />
-            Import Clinic Fee CSV
+            {t("copay.importCsv")}
           </button>
         </div>
 
@@ -154,11 +156,11 @@ export function CopayEstimator() {
           <div role="alert" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
             <p className="flex items-center gap-1.5 font-semibold">
               <FileWarning className="h-3.5 w-3.5" aria-hidden />
-              Some CSV lines were skipped:
+              {t("copay.csvSkipped")}
             </p>
             <ul className="mt-1 list-disc pl-5">
               {csvErrors.slice(0, 5).map((e) => (
-                <li key={e.line}>Line {e.line}: {e.message}</li>
+                <li key={e.line}>{t("copay.line")} {e.line} : {e.message}</li>
               ))}
             </ul>
           </div>
@@ -168,12 +170,12 @@ export function CopayEstimator() {
           <table className="w-full min-w-[640px] text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 text-slate-500">
-                <th className="py-2 pr-2 font-medium">Select</th>
-                <th className="py-2 pr-2 font-medium">Procedure</th>
-                <th className="py-2 pr-2 font-medium">Payer grid fee</th>
-                <th className="py-2 pr-2 font-medium">Clinic fee (editable)</th>
-                <th className="py-2 pr-2 font-medium">Payer pays</th>
-                <th className="py-2 pr-2 font-medium">Patient owes</th>
+                <th className="py-2 pr-2 font-medium">{t("copay.select")}</th>
+                <th className="py-2 pr-2 font-medium">{t("copay.procedure")}</th>
+                <th className="py-2 pr-2 font-medium">{t("copay.payerFee")}</th>
+                <th className="py-2 pr-2 font-medium">{t("copay.clinicFee")}</th>
+                <th className="py-2 pr-2 font-medium">{t("copay.payerPays")}</th>
+                <th className="py-2 pr-2 font-medium">{t("copay.patientOwes")}</th>
               </tr>
             </thead>
             <tbody>
@@ -224,9 +226,7 @@ export function CopayEstimator() {
               })}
               {visibleRows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-4 text-center text-slate-500">
-                    No fee rows for this guide — import a clinic CSV.
-                  </td>
+                  <td colSpan={6} className="py-4 text-center text-slate-500">{t("copay.noRows")}</td>
                 </tr>
               )}
             </tbody>
@@ -235,9 +235,9 @@ export function CopayEstimator() {
       </section>
 
       <section aria-label="Cost waterfall" className="rounded-xl border border-slate-200 bg-white p-4">
-        <h2 className="text-sm font-semibold text-slate-900">Cost waterfall</h2>
+        <h2 className="text-sm font-semibold text-slate-900">{t("copay.waterfall")}</h2>
         {selectedRows.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500">Select one or more procedures to see the estimate.</p>
+          <p className="mt-2 text-sm text-slate-500">{t("copay.selectHint")}</p>
         ) : (
           <>
             <div className="mt-3 flex h-8 w-full overflow-hidden rounded-lg" role="img" aria-label="Cost breakdown bar">
@@ -258,14 +258,14 @@ export function CopayEstimator() {
               {waterfall.map((s) => (
                 <li key={s.label} className="flex items-center gap-1.5">
                   <span className={`inline-block h-3 w-3 rounded-sm ${s.class}`} aria-hidden />
-                  {s.label}: <span className="font-semibold">{formatCad(s.value)}</span>
+                  {s.label === "Payer pays" ? t("copay.legendPayer") : s.label === "Patient co-pay" ? t("copay.legendCopay") : t("copay.legendBalance")}: <span className="font-semibold">{formatCad(s.value)}</span>
                 </li>
               ))}
             </ul>
             <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800">
-              Total patient out-of-pocket: {formatCad(totals.patientOutOfPocket)}
+              {t("copay.totalOop")} {formatCad(totals.patientOutOfPocket)}
               <span className="ml-2 text-xs font-normal text-rose-600">
-                (co-pay {formatCad(totals.patientCopay)} + balance billing {formatCad(totals.balanceBillingDifference)}, clinic total {formatCad(totals.clinicFee)})
+                ({t("copay.copayWord")} {formatCad(totals.patientCopay)} + {t("copay.balanceWord")} {formatCad(totals.balanceBillingDifference)}, {t("copay.clinicTotal")} {formatCad(totals.clinicFee)})
               </span>
             </p>
           </>
@@ -276,23 +276,29 @@ export function CopayEstimator() {
             type="button"
             disabled={selectedRows.length === 0}
             onClick={() => downloadConsent("en")}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${
+              locale === "en"
+                ? "bg-teal-700 text-white hover:bg-teal-800"
+                : "border border-slate-300 bg-white text-slate-700 hover:border-teal-500 hover:bg-teal-50"
+            }`}
           >
             <Download className="h-3.5 w-3.5" aria-hidden />
-            Download Consent PDF (EN)
+            {t("copay.downloadEn")}
           </button>
           <button
             type="button"
             disabled={selectedRows.length === 0}
             onClick={() => downloadConsent("fr")}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-900 disabled:opacity-50"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${
+              locale === "fr"
+                ? "bg-teal-700 text-white hover:bg-teal-800"
+                : "border border-slate-300 bg-white text-slate-700 hover:border-teal-500 hover:bg-teal-50"
+            }`}
           >
             <Languages className="h-3.5 w-3.5" aria-hidden />
-            Télécharger le consentement (FR)
+            {t("copay.downloadFr")}
           </button>
-          <span className="text-[11px] text-slate-500">
-            Generated entirely in your browser — fees and patient data never touch the server.
-          </span>
+          <span className="text-[11px] text-slate-500">{t("copay.browserNote")}</span>
         </div>
       </section>
     </div>

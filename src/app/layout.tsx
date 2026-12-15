@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { APP_NAME, APP_TAGLINE, FULL_DISCLAIMER } from "@/lib/constants";
+import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
+import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
+import { RegulatoryFooter } from "@/components/RegulatoryFooter";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -33,11 +35,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <div className="flex-1 flex flex-col">{children}</div>
-        {/* Persistent regulatory footer — rendered on every screen and PDF export. */}
-        <footer className="border-t border-slate-200 bg-white px-4 py-4 text-xs leading-5 text-slate-500 sm:px-6">
-          <p className="mx-auto max-w-6xl">{FULL_DISCLAIMER}</p>
-        </footer>
+        <LocaleProvider>
+          <div className="flex-1 flex flex-col">{children}</div>
+          {/* Persistent regulatory footer — translates live with the EN | FR toggle. */}
+          <RegulatoryFooter />
+        </LocaleProvider>
       </body>
     </html>
   );

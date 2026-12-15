@@ -164,17 +164,19 @@ export function TrendChart({
   labels,
   series,
   formatValue,
+  emptyText = "Not enough local history yet — weekly buckets appear once cases span at least two weeks.",
+  latestLabel = "(latest)",
 }: {
   labels: string[];
   series: TrendSeries[];
   formatValue: (n: number) => string;
+  /** Localized insufficient-history message (defaults to English). */
+  emptyText?: string;
+  /** Localized "(latest)" legend suffix. */
+  latestLabel?: string;
 }) {
   if (labels.length < 2) {
-    return (
-      <p className="text-sm text-slate-500">
-        Not enough local history yet — weekly buckets appear once cases span at least two weeks.
-      </p>
-    );
+    return <p className="text-sm text-slate-500">{emptyText}</p>;
   }
   const width = 560;
   const height = 150;
@@ -223,7 +225,7 @@ export function TrendChart({
         {series.map((s) => (
           <li key={s.label} className="flex items-center gap-1.5 text-slate-600">
             <span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: s.color }} aria-hidden />
-            {s.label}: <span className="font-semibold">{formatValue(s.values.at(-1) ?? 0)}</span> (latest)
+            {s.label}: <span className="font-semibold">{formatValue(s.values.at(-1) ?? 0)}</span> {latestLabel}
           </li>
         ))}
       </ul>
@@ -238,16 +240,21 @@ export function TrendChart({
 export function InsufficientData({
   what,
   action,
+  text,
 }: {
   what: string;
+  /** Fully localized empty-state message; when omitted, English default with `what`. */
+  text?: string;
   /** Optional 1-click action rendered inside the empty state. */
   action?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-5 text-center">
       <p className="text-sm text-slate-500">
-        No {what} yet in this browser&apos;s local pipeline. Save and track cases in the Readiness Studio and
-        Pipeline Tracker to build live history.
+        {text ?? <>
+          No {what} yet in this browser&apos;s local pipeline. Save and track cases in the Readiness Studio and
+          Pipeline Tracker to build live history.
+        </>}
       </p>
       {action}
     </div>

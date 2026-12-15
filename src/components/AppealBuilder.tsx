@@ -15,50 +15,49 @@ import { appealDeadline } from "@/rules/engine";
 import { daysRemaining, scrubAppealPayload } from "@/lib/ui/appeal-utils";
 import { latencyPill } from "@/lib/ui/format";
 import { downloadPdf, generateAppealLetterPdf } from "@/lib/pdf-generator";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
+import { fmt } from "@/lib/i18n/messages";
 import type { Studio } from "@/lib/ui/use-studio";
 
 interface DenialOption {
   id: string;
-  label: string;
+  labelKey: "appeals.N05" | "appeals.RAD" | "appeals.PERIO" | "appeals.FREQ";
   code?: string;
-  reason: string;
-  explanation: string;
+  reasonKey: "appeals.rsN05" | "appeals.rsRAD" | "appeals.rsPERIO" | "appeals.rsFREQ";
+  explainKey: "appeals.exN05" | "appeals.exRAD" | "appeals.exPERIO" | "appeals.exFREQ";
 }
 
 const DENIAL_OPTIONS: DenialOption[] = [
   {
     id: "N05",
-    label: "N05 — Excluded service (e.g. implant crown)",
+    labelKey: "appeals.N05",
     code: "N05",
-    reason: "Implant-supported crowns are not an eligible benefit under the plan.",
-    explanation:
-      "The payer treats implant crowns as a hard exclusion: no pre-authorization pathway exists for them. A reconsideration can still ask the reviewer to confirm whether an alternative covered service (e.g. a removable partial) or an exceptional-circumstances review is available — but the implant itself will not be covered.",
+    reasonKey: "appeals.rsN05",
+    explainKey: "appeals.exN05",
   },
   {
     id: "incomplete-radiographs",
-    label: "Incomplete / unreadable radiographs",
-    reason: "Submitted radiographs were incomplete or unreadable for adjudication.",
-    explanation:
-      "This is a documentation denial, not a coverage denial. The fix is to retake or re-export the image so the tooth in question is clearly visible, confirm the image is less than 12 months old, and resubmit with the reconsideration request.",
+    labelKey: "appeals.RAD",
+    reasonKey: "appeals.rsRAD",
+    explainKey: "appeals.exRAD",
   },
   {
     id: "missing-perio",
-    label: "Missing 6-point periodontal chart",
-    reason: "A current 6-point periodontal chart was not included with the request.",
-    explanation:
-      "The payer requires a full-mouth 6-point chart taken within the last 12 months for periodontal and prosthodontic requests. Charting at the recall visit usually satisfies this — attach the chart and cite the recency requirement in the letter.",
+    labelKey: "appeals.PERIO",
+    reasonKey: "appeals.rsPERIO",
+    explainKey: "appeals.exPERIO",
   },
   {
     id: "frequency",
-    label: "Frequency limit exceeded",
-    reason: "The requested service exceeds the plan's frequency limitation.",
-    explanation:
-      "The plan caps how often a service is covered (e.g. 1 crown per tooth per 8 years, 4 crowns per patient per 10 years). If the prior service fell outside the window, show the dates; if the patient genuinely exceeds the cap, ask about an alternative covered service instead.",
+    labelKey: "appeals.FREQ",
+    reasonKey: "appeals.rsFREQ",
+    explainKey: "appeals.exFREQ",
   },
 ];
 
 export function AppealBuilder({ studio }: { studio: Studio }) {
   const { pack, caseInput, rawText, patient, activeSeedAppeal } = studio;
+  const { t } = useI18n();
   // Seeded from the loaded case's appeal metadata when present (e.g. the
   // N05 demo denial). The panel is keyed on caseKey, so it re-initializes
   // whenever the case is replaced.
@@ -76,7 +75,7 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const denialReason = customReason.trim() !== "" ? customReason.trim() : (pick?.reason ?? "");
+  const denialReason = customReason.trim() !== "" ? customReason.trim() : (pick ? t(pick.reasonKey) : "");
 
   const countdown = useMemo(() => {
     if (!decisionDate) return null;
@@ -124,7 +123,7 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
       // Re-hydrate with the single merged vault — collision-free.
       setLetter(restorePhi(body.letter, scrub.vault));
     } catch {
-      setError("Network error — could not reach /api/appeal.");
+      setError(t("appeals.networkError"));
     } finally {
       setLoading(false);
     }
@@ -158,16 +157,13 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
       <section className="rounded-xl border border-slate-200 bg-white p-4">
         <h1 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           <FileText className="h-4 w-4 text-teal-700" aria-hidden />
-          Denial Decoder & {pack.appeal.windowDays}-Day Appeal Builder
+          {fmt(t("appeals.title"), { n: pack.appeal.windowDays })}
         </h1>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Decodes the payer&apos;s reason into plain English, tracks the reconsideration window, and drafts the letter
-          from your active Readiness Studio case.
-        </p>
+        <p className="mt-0.5 text-xs text-slate-500">{t("appeals.subtitle")}</p>
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <div>
-            <p className="text-xs font-medium text-slate-600">Quick-pick denial reason</p>
+            <p className="text-xs font-medium text-slate-600">{t("appeals.quickPick")}</p>
             <div role="radiogroup" aria-label="Denial reason" className="mt-1.5 flex flex-col gap-1.5">
               {DENIAL_OPTIONS.map((o) => (
                 <button
@@ -185,20 +181,20 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
                       : "border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50/40"
                   }`}
                 >
-                  {o.label}
+                  {t(o.labelKey)}
                 </button>
               ))}
             </div>
             <div className="mt-3">
               <label htmlFor="custom-denial" className="text-xs font-medium text-slate-600">
-                …or paste the rejection text
+                {t("appeals.custom")}
               </label>
               <textarea
                 id="custom-denial"
                 rows={3}
                 value={customReason}
                 onChange={(e) => setCustomReason(e.target.value)}
-                placeholder="Paste the payer's denial explanation here (it is scrubbed before leaving the browser)"
+                placeholder={t("appeals.customPlaceholder")}
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm leading-5 text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none"
               />
             </div>
@@ -207,7 +203,7 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
           <div className="flex flex-col gap-3">
             <div>
               <label htmlFor="decision-date" className="text-xs font-medium text-slate-600">
-                Decision date
+                {t("appeals.decisionDate")}
               </label>
               <input
                 id="decision-date"
@@ -232,8 +228,12 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
                 <AlarmClock className="h-4 w-4 shrink-0" aria-hidden />
                 <p className="text-xs font-semibold">
                   {countdown.days < 0
-                    ? `OVERDUE — the ${pack.appeal.windowDays}-day window closed ${-countdown.days} day(s) ago.`
-                    : `Reconsideration deadline: ${countdown.deadline} — ${countdown.days} day(s) left of the ${pack.appeal.windowDays}-day window.`}
+                    ? fmt(t("appeals.overdue"), { w: pack.appeal.windowDays, n: -countdown.days })
+                    : fmt(t("appeals.deadline"), {
+                        d: countdown.deadline,
+                        n: countdown.days,
+                        w: pack.appeal.windowDays,
+                      })}
                 </p>
               </div>
             )}
@@ -241,9 +241,9 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
             {pick && customReason.trim() === "" && (
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                  Plain-English decoder
+                  {t("appeals.decoder")}
                 </p>
-                <p className="mt-1 text-xs leading-5 text-slate-700">{pick.explanation}</p>
+                <p className="mt-1 text-xs leading-5 text-slate-700">{t(pick.explainKey)}</p>
               </div>
             )}
           </div>
@@ -252,7 +252,7 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
 
       <section aria-label="Reconsideration letter" className="rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-slate-900">Reconsideration letter</h2>
+          <h2 className="text-sm font-semibold text-slate-900">{t("appeals.letter")}</h2>
           <div className="flex flex-wrap items-center gap-2">
             {letterAi && !loading && (
               <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-800">
@@ -266,13 +266,11 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
               className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-50"
             >
               {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />}
-              Generate Reconsideration Letter
+              {t("appeals.generate")}
             </button>
           </div>
         </div>
-        {!decisionDate && (
-          <p className="mt-2 text-xs text-slate-500">Pick a decision date to enable generation and the deadline countdown.</p>
-        )}
+        {!decisionDate && <p className="mt-2 text-xs text-slate-500">{t("appeals.pickDate")}</p>}
         {error && (
           <p role="alert" className="mt-2 flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
             <TriangleAlert className="h-3.5 w-3.5" aria-hidden />
@@ -283,7 +281,7 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
         {letter && (
           <div className="mt-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-slate-600">Letter — re-hydrated locally, editable</p>
+              <p className="text-xs font-medium text-slate-600">{t("appeals.letterLabel")}</p>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -291,7 +289,7 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
                   className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
                 >
                   {copied ? <Check className="h-3 w-3" aria-hidden /> : <Copy className="h-3 w-3" aria-hidden />}
-                  {copied ? "Copied" : "Copy"}
+                  {copied ? t("common.copied") : t("common.copy")}
                 </button>
                 <button
                   type="button"
@@ -299,7 +297,7 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
                   className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
                 >
                   <FileText className="h-3 w-3" aria-hidden />
-                  Download PDF
+                  {t("common.downloadPdf")}
                 </button>
               </div>
             </div>

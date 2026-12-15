@@ -3,6 +3,8 @@
 import { useState } from "react";
 import type { PolicyPack } from "@/rules/schema";
 import { BODY_REGIONS } from "@/lib/ui/body-regions";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import {
   FDI_TEETH,
   TOOTH_STATUS_LEGEND,
@@ -61,6 +63,14 @@ interface OdontogramProps {
   onToggleMissing: (site: string) => void;
 }
 
+const LEGEND_KEYS: Record<ToothStatus, MessageKey> = {
+  selected: "legend.selected",
+  "prior-crown": "legend.priorCrown",
+  implant: "legend.implant",
+  missing: "legend.missing",
+  healthy: "legend.healthy",
+};
+
 export function Odontogram({
   pack,
   selectedSite,
@@ -73,13 +83,14 @@ export function Odontogram({
   onToggleMissing,
 }: OdontogramProps) {
   const [mode, setMode] = useState<MarkMode>("select");
+  const { t } = useI18n();
 
   // HCAI rehab packs have no dentition: show the OCF-18 body region selector.
   if (pack.codeSystem === "HCAI") {
     return (
       <div>
         <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-          OCF-18 body region / treatment block
+          {t("studio.regionHeading")}
         </p>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {BODY_REGIONS.map((r) => {
@@ -113,18 +124,18 @@ export function Odontogram({
   };
 
   const inputs = { selectedSite, crownHistory, implantSites, missingTeeth };
-  const modes: { id: MarkMode; label: string }[] = [
-    { id: "select", label: "Select" },
-    { id: "crown", label: "Prior crown" },
-    { id: "implant", label: "Implant" },
-    { id: "missing", label: "Missing" },
+  const modes: { id: MarkMode; labelKey: "studio.odoSelect" | "studio.odoCrown" | "studio.odoImplant" | "studio.odoMissing" }[] = [
+    { id: "select", labelKey: "studio.odoSelect" },
+    { id: "crown", labelKey: "studio.odoCrown" },
+    { id: "implant", labelKey: "studio.odoImplant" },
+    { id: "missing", labelKey: "studio.odoMissing" },
   ];
 
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-          Odontogram — click a tooth to set the site
+          {t("studio.odoHeading")}
         </p>
         <div role="radiogroup" aria-label="Tooth marking mode" className="flex rounded-lg border border-slate-200 bg-white p-0.5">
           {modes.map((m) => (
@@ -138,7 +149,7 @@ export function Odontogram({
                 mode === m.id ? "bg-slate-800 text-white" : "text-slate-600 hover:bg-slate-100"
               }`}
             >
-              {m.label}
+              {t(m.labelKey)}
             </button>
           ))}
         </div>
@@ -200,10 +211,10 @@ export function Odontogram({
       </svg>
 
       <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-600" aria-label="Odontogram legend">
-        {TOOTH_STATUS_LEGEND.map(({ status, label }) => (
+        {TOOTH_STATUS_LEGEND.map(({ status }) => (
           <li key={status} className="flex items-center gap-1.5">
             <span className={`inline-block h-3 w-3 rounded-sm ${SWATCH[status]}`} aria-hidden />
-            {label}
+            {t(LEGEND_KEYS[status])}
           </li>
         ))}
       </ul>
