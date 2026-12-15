@@ -10,7 +10,7 @@ export const TABS = [
   { id: "copay", label: "Co-Pay Estimator", icon: Calculator },
   { id: "appeals", label: "Denial Appeals", icon: FileX2 },
   { id: "tracker", label: "Pre-Auth Tracker", icon: ClipboardList },
-  { id: "dso", label: "DSO HQ", icon: Building2 },
+  { id: "dso", label: "Analytics & DSO HQ", icon: Building2 },
 ] as const;
 
 export type TabId = (typeof TABS)[number]["id"];

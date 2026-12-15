@@ -81,6 +81,8 @@ export interface DsoKpis {
   /** Pre-Auth-volume-weighted first-pass approval %, before → after. */
   firstPassBefore: number;
   firstPassAfter: number;
+  /** Pre-Auth-volume-weighted average readiness score (0-100). */
+  readinessScore: number;
   productionProtectedCad: number;
   appealDeadlines: number;
   staffHoursSavedPerWeek: number;
@@ -96,6 +98,7 @@ export function dsoKpis(clinics: readonly Clinic[]): DsoKpis {
   return {
     firstPassBefore: weighted((c) => c.firstPassBefore),
     firstPassAfter: weighted((c) => c.firstPassAfter),
+    readinessScore: weighted((c) => c.readinessScore),
     productionProtectedCad: clinics.reduce((s, c) => s + c.productionProtectedCad, 0),
     appealDeadlines: clinics.reduce((s, c) => s + c.appealDeadlines, 0),
     staffHoursSavedPerWeek: clinics.reduce((s, c) => s + c.staffHoursSavedPerWeek, 0),
@@ -103,20 +106,39 @@ export function dsoKpis(clinics: readonly Clinic[]): DsoKpis {
   };
 }
 
-/** Top denial drivers across the (fictional) network, with counts. */
-export const DENIAL_DRIVERS: readonly { code: string; label: string; count: number }[] = [
-  { code: "RAD-MISS", label: "Missing pre-op radiograph", count: 118 },
-  { code: "RAD-STALE", label: "Stale >12 mo X-ray", count: 84 },
-  { code: "PERIO-MISS", label: "Missing 6-pt perio chart", count: 67 },
-  { code: "N05", label: "N05 non-covered implant", count: 41 },
-  { code: "FREQ-CAP", label: "Frequency cap exceeded", count: 29 },
-];
+/** Canonical denial-driver codes and labels shared with live analytics. */
+export const DENIAL_DRIVER_LABELS: Record<string, string> = {
+  "RAD-MISS": "Missing pre-op radiograph",
+  "RAD-STALE": "Stale >12 mo X-ray",
+  "PERIO-MISS": "Missing 6-pt perio chart",
+  N05: "N05 non-covered implant",
+  "FREQ-CAP": "Frequency cap exceeded",
+};
 
-export function denialDriverShares(): { code: string; label: string; percent: number }[] {
-  const total = DENIAL_DRIVERS.reduce((s, d) => s + d.count, 0);
-  return DENIAL_DRIVERS.map((d) => ({
-    code: d.code,
-    label: d.label,
-    percent: Math.round((d.count / total) * 1000) / 10,
-  }));
+export interface DsoDriverCount {
+  code: string;
+  label: string;
+  /** Clinics in the filtered set whose top denial driver is this code. */
+  count: number;
+  /** Share of the filtered clinics (0-100, one decimal). */
+  percent: number;
+}
+
+/**
+ * Dynamic denial-driver Pareto derived from the clinics matching the active
+ * filter (never a static network-wide constant), so every chart responds to
+ * the Province / PMS filters.
+ */
+export function dsoDenialDrivers(clinics: readonly Clinic[]): DsoDriverCount[] {
+  const counts = new Map<string, number>();
+  for (const c of clinics) counts.set(c.topDenialCode, (counts.get(c.topDenialCode) ?? 0) + 1);
+  const total = clinics.length;
+  return [...counts.entries()]
+    .map(([code, count]) => ({
+      code,
+      label: DENIAL_DRIVER_LABELS[code] ?? `Other (${code})`,
+      count,
+      percent: total === 0 ? 0 : Math.round((count / total) * 1000) / 10,
+    }))
+    .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
 }

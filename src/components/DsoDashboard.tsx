@@ -6,14 +6,16 @@ import {
   ArrowUp,
   Building2,
   Clock,
+  Download,
+  FileDown,
   Info,
   Percent,
   ShieldCheck,
   TrendingUp,
 } from "lucide-react";
 import {
-  denialDriverShares,
   DSO_CLINICS,
+  dsoDenialDrivers,
   dsoKpis,
   filterClinics,
   sortClinics,
@@ -25,6 +27,9 @@ import {
   type SortKey,
 } from "@/lib/dso/network";
 import { formatCad } from "@/lib/copay-calculator";
+import { clinicsToCsv, downloadCsvFile } from "@/lib/analytics/export";
+import { recommendedActions } from "@/lib/analytics/metrics";
+import { downloadPdf, generateExecutiveReportPdf } from "@/lib/pdf-generator";
 
 const PROVINCES: (ProvinceFilter)[] = ["ALL", "ON", "BC", "AB", "QC"];
 const PMS_LIST: PmsFilter[] = ["ALL", "Dentrix", "ABELdent", "Cleardent"];
@@ -49,7 +54,29 @@ export function DsoDashboard() {
   const clinics = useMemo(() => filterClinics(DSO_CLINICS, { province, pms }), [province, pms]);
   const sorted = useMemo(() => sortClinics(clinics, sortKey, sortDir), [clinics, sortKey, sortDir]);
   const kpis = useMemo(() => dsoKpis(clinics), [clinics]);
-  const drivers = useMemo(() => denialDriverShares(), []);
+  // Dynamic Pareto: derived from the clinics matching the active filters.
+  const drivers = useMemo(() => dsoDenialDrivers(clinics), [clinics]);
+
+  const exportCsv = () => {
+    downloadCsvFile(`preauthos-dso-network-${province}-${pms}.csv`, clinicsToCsv(sorted));
+  };
+
+  const downloadExecutiveReport = () => {
+    const doc = generateExecutiveReportPdf({
+      mode: "network",
+      generatedAt: new Date().toISOString().slice(0, 10),
+      provenance: `DSO NETWORK (ILLUSTRATIVE DEMO) - fictional 15-clinic dataset, filtered: Province=${province}, PMS=${pms} (${clinics.length} clinics)`,
+      // jsPDF's built-in Helvetica has no glyph for the Unicode arrow (→), so
+      // the PDF receives the ASCII form ("->"); the on-screen cards keep →.
+      kpis: kpiCards.map((k) => ({ label: k.label, value: k.value.replace(/\u2192/g, "->") })),
+      denialDrivers: drivers.map((drv) => ({
+        label: drv.label,
+        display: `${drv.count} clinic${drv.count === 1 ? "" : "s"} (${drv.percent}%)`,
+      })),
+      actions: recommendedActions(drivers),
+    });
+    downloadPdf(doc, "preauthos-dso-executive-report.pdf");
+  };
 
   const toggleSort = (key: SortKey) => {
     if (key === sortKey) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -109,6 +136,22 @@ export function DsoDashboard() {
             DSO Multi-Clinic HQ
           </h1>
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={downloadExecutiveReport}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800"
+            >
+              <FileDown className="h-3.5 w-3.5" aria-hidden />
+              Download Executive Report PDF
+            </button>
+            <button
+              type="button"
+              onClick={exportCsv}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-teal-500 hover:bg-teal-50"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden />
+              Export CSV
+            </button>
             <div role="radiogroup" aria-label="Filter by province" className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               {PROVINCES.map((p) => (
                 <button
@@ -220,13 +263,19 @@ export function DsoDashboard() {
         </section>
 
         <section aria-label="Top denial drivers" className="rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="text-sm font-semibold text-slate-900">Top Denial Drivers Across Network</h2>
+          <h2 className="text-sm font-semibold text-slate-900">Top Denial Drivers — Filtered Network</h2>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            Derived live from the {clinics.length} clinic{clinics.length === 1 ? "" : "s"} matching the active
+            Province / PMS filters (each clinic&apos;s top driver).
+          </p>
           <ul className="mt-3 flex flex-col gap-3">
             {drivers.map((d) => (
               <li key={d.code}>
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="font-medium text-slate-700">{d.label}</span>
-                  <span className="font-semibold text-slate-500">{d.percent}%</span>
+                  <span className="font-semibold text-slate-500">
+                    {d.count} clinic{d.count === 1 ? "" : "s"} · {d.percent}%
+                  </span>
                 </div>
                 <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
@@ -236,8 +285,11 @@ export function DsoDashboard() {
                 </div>
               </li>
             ))}
+            {drivers.length === 0 && (
+              <li className="text-xs text-slate-500">No clinics match these filters.</li>
+            )}
           </ul>
-          <p className="mt-3 text-[11px] text-slate-400">Illustrative network-wide distribution (fictional data).</p>
+          <p className="mt-3 text-[11px] text-slate-400">Illustrative filtered distribution (fictional data).</p>
         </section>
       </div>
     </div>

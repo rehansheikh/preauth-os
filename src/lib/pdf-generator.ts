@@ -311,6 +311,117 @@ export function generateAppealLetterPdf(input: AppealLetterInput): jsPDF {
   return d.doc;
 }
 
+// ---------------------------------------------------------------------------
+// PDF 4 — 1-page Executive Summary (Analytics & DSO HQ)
+// ---------------------------------------------------------------------------
+
+export interface ExecutiveReportInput {
+  mode: "live" | "network";
+  generatedAt: string;
+  /** Provenance banner — e.g. "MY CLINIC (LIVE) ..." or "DSO NETWORK (ILLUSTRATIVE DEMO)". */
+  provenance: string;
+  kpis: { label: string; value: string }[];
+  /** Live mode: outcome funnel entries, pre-formatted (counts and the first-pass rate as "NN%"). */
+  funnel?: { label: string; value: string }[];
+  /** Live mode: side-by-side benchmark rows (never blended). */
+  comparison?: { metric: string; mine: string; network: string }[];
+  denialDrivers: { label: string; display: string }[];
+  actions: string[];
+}
+
+/**
+ * Clean 1-page Zero-PHI Executive Summary for either mode. Built from
+ * aggregate numbers only (no patient-level data) and rendered locally.
+ */
+export function generateExecutiveReportPdf(input: ExecutiveReportInput): jsPDF {
+  const d = newDoc();
+  const title =
+    input.mode === "live"
+      ? "PREAUTHOS EXECUTIVE SUMMARY - MY CLINIC (LIVE)"
+      : "PREAUTHOS EXECUTIVE SUMMARY - DSO NETWORK (ILLUSTRATIVE DEMO)";
+
+  text(d, title, { size: 15, bold: true, color: [15, 23, 42], gap: 2 });
+  text(d, `Generated ${input.generatedAt} - Zero-PHI: aggregate, de-identified metrics only`, {
+    size: 8.5,
+    color: [100, 116, 139],
+    gap: 4,
+  });
+
+  // Provenance banner (Rule 8: the report states exactly which dataset it is).
+  // Wrapped to the content width with a dynamically sized box so long
+  // provenance strings never overflow the right edge.
+  const bannerColor: [number, number, number] =
+    input.mode === "live" ? [15, 118, 110] : [180, 83, 9];
+  d.doc.setFont("helvetica", "bold");
+  d.doc.setFontSize(8.5);
+  const bannerLines = d.doc.splitTextToSize(input.provenance, CONTENT_W - 12) as string[];
+  const bannerLineH = 11;
+  const bannerH = bannerLines.length * bannerLineH + 10;
+  d.doc.setFillColor(input.mode === "live" ? 240 : 255, input.mode === "live" ? 253 : 251, input.mode === "live" ? 250 : 235);
+  d.doc.rect(MARGIN, d.y - 2, CONTENT_W, bannerH, "F");
+  d.doc.setTextColor(bannerColor[0], bannerColor[1], bannerColor[2]);
+  bannerLines.forEach((line, i) => d.doc.text(line, MARGIN + 6, d.y + 12 + i * bannerLineH));
+  d.y += bannerH + 8;
+
+  // KPI row (4 across).
+  const kpiW = (CONTENT_W - 18) / 4;
+  input.kpis.slice(0, 4).forEach((k, i) => {
+    const x = MARGIN + i * (kpiW + 6);
+    d.doc.setFillColor(248, 250, 252);
+    d.doc.rect(x, d.y, kpiW, 44, "F");
+    d.doc.setFont("helvetica", "normal");
+    d.doc.setFontSize(6.8);
+    d.doc.setTextColor(100, 116, 139);
+    d.doc.text(d.doc.splitTextToSize(k.label, kpiW - 8).slice(0, 2), x + 4, d.y + 11);
+    d.doc.setFont("helvetica", "bold");
+    d.doc.setFontSize(11.5);
+    d.doc.setTextColor(15, 23, 42);
+    d.doc.text(k.value, x + 4, d.y + 34);
+  });
+  d.y += 58;
+
+  if (input.funnel && input.funnel.length > 0) {
+    heading(d, "Outcome funnel");
+    text(d, input.funnel.map((f) => `${f.label}: ${f.value}`).join("   |   "), { size: 9.5 });
+  }
+
+  if (input.comparison && input.comparison.length > 0) {
+    heading(d, "My clinic vs illustrative network (side by side - never blended)");
+    for (const row of input.comparison) {
+      text(d, `${row.metric}   -   My clinic: ${row.mine}   |   Illustrative network: ${row.network}`, {
+        size: 9,
+        gap: 2,
+      });
+    }
+    d.y += 2;
+  }
+
+  heading(d, "Top denial drivers");
+  if (input.denialDrivers.length === 0) {
+    text(d, "No denial drivers recorded yet.", { size: 9, color: [100, 116, 139] });
+  } else {
+    input.denialDrivers.slice(0, 5).forEach((drv, i) => {
+      text(d, `${i + 1}. ${drv.label}  (${drv.display})`, { size: 9.5, gap: 1.5 });
+    });
+    d.y += 2;
+  }
+
+  heading(d, "Recommended actions");
+  if (input.actions.length === 0) {
+    text(d, "No blocking patterns detected - keep submitting through the Readiness Studio.", { size: 9 });
+  } else {
+    input.actions.slice(0, 4).forEach((a) => text(d, `- ${a}`, { size: 9.5, gap: 1.5 }));
+  }
+
+  stampFooters(
+    d.doc,
+    input.mode === "live"
+      ? "LIVE local browser pipeline data (de-identified)."
+      : "Illustrative fictional 15-clinic dataset - not real clinic or patient data.",
+  );
+  return d.doc;
+}
+
 /** Triggers the browser download. */
 export function downloadPdf(doc: jsPDF, filename: string): void {
   doc.save(filename);

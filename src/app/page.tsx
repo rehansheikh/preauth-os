@@ -6,7 +6,7 @@ import { ReadinessStudio } from "@/components/ReadinessStudio";
 import { CopayEstimator } from "@/components/CopayEstimator";
 import { AppealBuilder } from "@/components/AppealBuilder";
 import { PipelineTracker } from "@/components/PipelineTracker";
-import { DsoDashboard } from "@/components/DsoDashboard";
+import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
 import { useStudio, type StudioRole } from "@/lib/ui/use-studio";
 
 export default function Home() {
@@ -43,7 +43,12 @@ export default function Home() {
       ) : tab === "tracker" ? (
         <PipelineTracker studio={studio} onOpenAppeals={() => setTab("appeals")} />
       ) : (
-        <DsoDashboard />
+        // Keyed on role so the default analytics mode follows the role pill:
+        // Dentist / Front Desk → My Clinic (Live); DSO HQ → DSO Network (Demo).
+        <AnalyticsDashboard
+          key={studio.role}
+          initialMode={studio.role === "dso-hq" ? "network" : "live"}
+        />
       )}
     </AppShell>
   );

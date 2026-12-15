@@ -50,10 +50,15 @@ export function PayloadInspector({
   );
 
   // Guard against stale acknowledgements: an ack is only shown while the
-  // payload it was generated from is still the active payload (editing the
-  // case or clicking Fix Gap invalidates it immediately).
-  const activeAck =
-    payload !== null && ackState?.key === payload.segmentPreview ? ackState.ack : null;
+  // payload AND its evaluation (score + verdict) are still the active ones.
+  // Including the score/verdict means clicking Fix Gap on an evidence age —
+  // which changes the evaluation even when the wire payload looks the same —
+  // immediately invalidates any prior sandbox ack.
+  const ackKey =
+    payload !== null
+      ? `${payload.segmentPreview}:${evaluation.readinessScore}:${evaluation.verdict}`
+      : null;
+  const activeAck = ackKey !== null && ackState?.key === ackKey ? ackState.ack : null;
 
   const runRoundTrip = async () => {
     if (!payload) return;
@@ -67,7 +72,10 @@ export function PayloadInspector({
         attachmentCount,
         tokenizedNotes,
       });
-      setAckState({ key: payload.segmentPreview, ack: result });
+      setAckState({
+        key: `${payload.segmentPreview}:${evaluation.readinessScore}:${evaluation.verdict}`,
+        ack: result,
+      });
     } finally {
       setRunning(false);
     }

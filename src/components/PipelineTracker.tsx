@@ -26,6 +26,7 @@ import {
   resetDemoPipeline,
   STATUS_LABELS,
   validityDaysRemaining,
+  withStatusHistory,
 } from "@/lib/tracker/pipeline";
 import { formatCad } from "@/lib/copay-calculator";
 import type { Studio } from "@/lib/ui/use-studio";
@@ -70,9 +71,7 @@ export function PipelineTracker({ studio, onOpenAppeals }: PipelineTrackerProps)
     try {
       const now = new Date().toISOString();
       await adapter.save({
-        ...record,
-        status,
-        updatedAt: now,
+        ...withStatusHistory(record, status, now),
         ...(status === "submitted" && !record.submittedAt ? { submittedAt: now.slice(0, 10) } : {}),
         ...(status === "approved" || status === "denied"
           ? { decisionDate: now.slice(0, 10) }

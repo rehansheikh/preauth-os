@@ -115,3 +115,29 @@ No raw prompts, API keys or billing data (see `CLAUDE.md`).
 - PayloadInspector shows a sandbox acknowledgement only while it still matches the active payload (`ackState.key === payload.segmentPreview`) — editing the case or Fix Gap clears stale acks.
 - Past deadlines render as "expired Nd ago" instead of negative days.
 - ✅ npm test (152/152) · lint · typecheck · build all green.
+
+---
+
+## Sprint 7 — 2026-12-15 — Analytics & Reporting (Option A + Balanced)
+
+**Feature**
+- 5th tab renamed "Analytics & DSO HQ" with a `My Clinic (Live)` / `DSO Network (Demo)` toggle; role pill defaults Dentist/Front Desk → Live and DSO HQ → Demo. Spec saved to `docs/ANALYTICS_SPEC.md`.
+- Live clinic analytics (pure module, re-lints stored cases): outcome funnel + first-pass rate, exact denial-driver Pareto (N05 / FREQ-CAP / RAD-MISS / RAD-STALE / PERIO-MISS), weekly Dollars at Risk vs Recovered, median cycle time (statusHistory first, date fallback), evidence-freshness compliance %, recommended actions, and a side-by-side (never blended) My Clinic vs Illustrative Network comparison strip.
+- Rule 8 seed honesty: live mode excludes `pipeline-seed-*` by default; "Include 4 demo pipeline seeds" toggle; empty state offers 1-click "Preview with 4 demo pipeline cases"; amber provenance pill whenever seeds are included.
+- DSO Network denial-driver Pareto is now dynamic — derived from the clinics matching the active Province/PMS filters.
+- Backward-compatible `statusHistory` (status + ISO datetime) on StoredCaseSchema, appended on Studio saves and Pipeline Tracker transitions.
+- Zero-PHI exports: RFC-4180 de-identified CSV (live cases + filtered network clinics) with Excel formula-injection neutralization and no notes column; 1-page Executive Summary PDF (live + network variants) with provenance header, KPIs, funnel/comparison, drivers, recommended actions, non-SaMD footer.
+- PayloadInspector ack key now includes readiness score + verdict so Fix Gap invalidates stale sandbox acknowledgements.
+- Charts: pure SVG/CSS primitives (donut, Pareto bars, trend line, KPI card, empty state) — zero chart libraries.
+
+**Model / Outcome**
+- Claude Code + Fireworks Nexus — Nexus routed both the product/analytics brainstorming and the implementation under **Ultra-fast mode** (Nexus Auto: Open + Closed).
+- ✅ `npm test` (168/168, incl. 16 new analytics tests) · `npm run lint` · `npm run typecheck` · `npm run build`; prod smoke test: renamed tab + Studio intact, API healthy.
+
+---
+
+## Sprint 7.1 — 2026-12-15 — Sprint-7 Polish Fixes
+
+- Executive PDF: funnel entries are pre-formatted strings (first-pass rate renders as "50%" or "N/A"), DSO arrows passed to jsPDF as ASCII "->" (no Helvetica mojibake), provenance banner wraps with a dynamic box height.
+- TrendChart left padding widened to 64 so CAD axis labels never clip at x = 0.
+- ✅ npm test (168/168) · lint · typecheck · build all green.

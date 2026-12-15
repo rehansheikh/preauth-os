@@ -86,6 +86,23 @@ export function nextStatuses(status: StoredCase["status"]): StoredCase["status"]
   }
 }
 
+/**
+ * Returns a copy of the record with the new status appended to its
+ * statusHistory trail (de-identified: status + ISO datetime only).
+ */
+export function withStatusHistory(
+  record: StoredCase,
+  status: StoredCase["status"],
+  atIso: string,
+): StoredCase {
+  return {
+    ...record,
+    status,
+    updatedAt: atIso,
+    statusHistory: [...(record.statusHistory ?? []), { status, at: atIso }],
+  };
+}
+
 export const STATUS_LABELS: Record<StoredCase["status"], string> = {
   draft: "Draft",
   ready: "Ready",
@@ -204,6 +221,7 @@ export const PIPELINE_SEEDS: readonly StoredCase[] = [
     },
     notes: "",
     status: "ready",
+    statusHistory: [],
     estimatedValueCad: 1420,
     packId: "cdcp-2026",
   },
@@ -226,6 +244,7 @@ export const PIPELINE_SEEDS: readonly StoredCase[] = [
     },
     notes: "",
     status: "submitted",
+    statusHistory: [],
     estimatedValueCad: 510,
     submittedAt: "2026-12-10",
     payerRef: "SBX-1A2B3C4D",
@@ -251,6 +270,7 @@ export const PIPELINE_SEEDS: readonly StoredCase[] = [
     },
     notes: "",
     status: "approved",
+    statusHistory: [],
     estimatedValueCad: 1890,
     submittedAt: "2026-08-20",
     decisionDate: "2026-09-15",
@@ -273,6 +293,7 @@ export const PIPELINE_SEEDS: readonly StoredCase[] = [
     },
     notes: "",
     status: "denied",
+    statusHistory: [],
     estimatedValueCad: 1650,
     submittedAt: "2026-10-18",
     decisionDate: "2026-10-20",
