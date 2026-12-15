@@ -21,9 +21,11 @@ interface AttachmentUploaderProps {
   attachments: Attachment[];
   onAdd: (attachment: Attachment) => void;
   onRemove: (id: string) => void;
+  /** Tooth stamped on the generated sample radiograph. */
+  defaultTooth?: string;
 }
 
-export function AttachmentUploader({ attachments, onAdd, onRemove }: AttachmentUploaderProps) {
+export function AttachmentUploader({ attachments, onAdd, onRemove, defaultTooth = "46" }: AttachmentUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +57,7 @@ export function AttachmentUploader({ attachments, onAdd, onRemove }: AttachmentU
 
   const attachSample = () => {
     setError(null);
-    onAdd(generateSampleRadiograph("46"));
+    onAdd(generateSampleRadiograph(defaultTooth));
   };
 
   return (

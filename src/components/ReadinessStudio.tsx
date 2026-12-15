@@ -497,6 +497,7 @@ export function ReadinessStudio({ studio }: { studio: Studio }) {
               attachments={studio.attachments}
               onAdd={(att) => studio.setAttachments([...studio.attachments, att])}
               onRemove={(id) => studio.setAttachments(studio.attachments.filter((a) => a.id !== id))}
+              defaultTooth={studio.state.site || "46"}
             />
           </div>
         </section>

@@ -38,6 +38,8 @@ export interface Studio {
   scrubbed: ReturnType<typeof scrubPhi>;
   /** Sanitized clinical attachments (browser state, cleared on case switch). */
   attachments: Attachment[];
+  /** Appeal metadata from the loaded seed (denial reason/code, decision date), if any. */
+  activeSeedAppeal: NonNullable<SeedCase["appeal"]> | null;
   seedCases: typeof SEED_CASES;
   patch: (p: Partial<StudioState>) => void;
   setAttachments: (next: Attachment[]) => void;
@@ -60,6 +62,7 @@ export function useStudio(initialPackId = DEFAULT_PACK_ID): Studio {
   const [role, setRole] = useState<StudioRole>("dentist");
   const [caseKey, setCaseKey] = useState(0);
   const [attachments, setAttachmentsState] = useState<Attachment[]>([]);
+  const [activeAppeal, setActiveAppeal] = useState<NonNullable<SeedCase["appeal"]> | null>(null);
 
   const setAttachments = useCallback((next: Attachment[]) => setAttachmentsState(next), []);
 
@@ -81,6 +84,7 @@ export function useStudio(initialPackId = DEFAULT_PACK_ID): Studio {
     }));
     setCaseKey((k) => k + 1);
     setAttachmentsState([]);
+    setActiveAppeal(null);
   }, []);
 
   const setEvidenceAge = useCallback(
@@ -93,6 +97,8 @@ export function useStudio(initialPackId = DEFAULT_PACK_ID): Studio {
     setState(initialStudioState(pack));
     setPatientState(EMPTY_PATIENT);
     setCaseKey((k) => k + 1);
+    setAttachmentsState([]);
+    setActiveAppeal(null);
   }, [pack]);
 
   const loadSeed = useCallback((seedId: string) => {
@@ -103,6 +109,7 @@ export function useStudio(initialPackId = DEFAULT_PACK_ID): Studio {
     setPatientState(seed.patient);
     setCaseKey((k) => k + 1);
     setAttachmentsState([]);
+    setActiveAppeal(seed.appeal ?? null);
   }, []);
 
   const caseInput = useMemo(() => buildCaseInput(state, pack), [state, pack]);
@@ -139,6 +146,7 @@ export function useStudio(initialPackId = DEFAULT_PACK_ID): Studio {
     rawText,
     scrubbed,
     attachments,
+    activeSeedAppeal: activeAppeal,
     seedCases: SEED_CASES,
     patch,
     setAttachments,

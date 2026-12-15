@@ -14,6 +14,9 @@ const MARGIN = 48;
 const PAGE_W = 612; // US Letter, points
 const PAGE_H = 792;
 const CONTENT_W = PAGE_W - 2 * MARGIN;
+/** Bottom area reserved for the disclaimer footer block + page-number line. */
+const FOOTER_RESERVE = 108;
+const FOOTER_LINE_H = 8;
 
 interface Doc {
   doc: jsPDF;
@@ -26,7 +29,7 @@ function newDoc(): Doc {
 }
 
 function ensureRoom(d: Doc, needed: number) {
-  if (d.y + needed > PAGE_H - MARGIN - 46) {
+  if (d.y + needed > PAGE_H - FOOTER_RESERVE) {
     d.doc.addPage();
     d.y = MARGIN;
   }
@@ -34,12 +37,16 @@ function ensureRoom(d: Doc, needed: number) {
 
 function text(d: Doc, str: string, opts: { size?: number; bold?: boolean; color?: [number, number, number]; gap?: number } = {}) {
   const { size = 10, bold = false, color = [30, 41, 59], gap = 6 } = opts;
-  const lines = d.doc.splitTextToSize(str, CONTENT_W) as string[];
-  ensureRoom(d, lines.length * (size + 3));
+  // Font and size must be set BEFORE measuring, or splitTextToSize wraps
+  // with the previous call's metrics.
   d.doc.setFont("helvetica", bold ? "bold" : "normal");
   d.doc.setFontSize(size);
   d.doc.setTextColor(color[0], color[1], color[2]);
+  const lines = d.doc.splitTextToSize(str, CONTENT_W) as string[];
   for (const line of lines) {
+    // Per-line pagination: long narratives split cleanly onto new pages
+    // without running into the footer block.
+    ensureRoom(d, size + 3);
     d.doc.text(line, MARGIN, d.y);
     d.y += size + 3;
   }
@@ -65,10 +72,13 @@ function stampFooters(doc: jsPDF, extra?: string) {
     doc.setTextColor(120, 128, 140);
     const footer = `${NON_SAMD_DISCLAIMER} ${ILLUSTRATIVE_FEES_DISCLAIMER}${extra ? ` ${extra}` : ""}`;
     const lines = doc.splitTextToSize(footer, CONTENT_W) as string[];
-    let y = PAGE_H - 34;
+    // The last disclaimer line sits 9pt above the "Page i of N" baseline —
+    // at least 6pt of clearance, computed from the actual line count.
+    const lastLineY = PAGE_H - 27;
+    let y = lastLineY - (lines.length - 1) * FOOTER_LINE_H;
     for (const line of lines) {
       doc.text(line, MARGIN, y);
-      y += 8;
+      y += FOOTER_LINE_H;
     }
     doc.text(`Page ${i} of ${pages}`, PAGE_W - MARGIN - 40, PAGE_H - 18);
     doc.text("Generated locally by PreAuthOS - Zero-PHI pipeline", MARGIN, PAGE_H - 18);
@@ -187,20 +197,20 @@ const CONSENT_LABELS = {
   },
   fr: {
     title: "CONSENTEMENT FINANCIER DU PATIENT",
-    subtitle: "Estimation de preautorisation - frais illustratifs",
+    subtitle: "Estimation de préautorisation - frais illustratifs",
     clinic: "Clinique",
     procedure: "Intervention",
     payerFee: "Frais selon la grille de l'assureur",
     clinicFee: "Frais de la clinique",
-    payerPays: "Montant paye par l'assureur",
+    payerPays: "Montant payé par l'assureur",
     copay: "Co-paiement du patient",
-    balance: "Ecart de facturation",
-    oop: "TOTAL A LA CHARGE DU PATIENT",
+    balance: "Écart de facturation",
+    oop: "TOTAL À LA CHARGE DU PATIENT",
     tierNote: (p: CopayPercent) => `Palier de co-paiement CDCP : ${p}% du montant de la grille de l'assureur.`,
     sigPatient: "Signature du patient",
     sigProvider: "Signature du fournisseur",
     date: "Date",
-    note: "Je comprends que les montants ci-dessus sont une estimation fondee sur des frais illustratifs et le palier de co-paiement de mon regime, et que les montants adjugues definitifs peuvent differer.",
+    note: "Je comprends que les montants ci-dessus sont une estimation fondée sur des frais illustratifs et le palier de co-paiement de mon régime, et que les montants adjugés définitifs peuvent différer.",
   },
 } as const;
 
@@ -215,20 +225,28 @@ export function generateConsentSheetPdf(input: ConsentInput): jsPDF {
 
   heading(d, t.tierNote(input.copayPercent));
 
-  // Simple fixed-column table.
+  // Fixed-column table. Every column (including the procedure name) wraps to
+  // its own column width, and the row advances by the tallest cell so rows
+  // can never overlap.
   const colX = [MARGIN, 260, 340, 410, 480];
+  const colWidths = [
+    colX[1] - colX[0] - 8,
+    colX[2] - colX[1] - 6,
+    colX[3] - colX[2] - 6,
+    colX[4] - colX[3] - 6,
+    PAGE_W - MARGIN - colX[4] - 6,
+  ];
   const drawRow = (cells: string[], bold = false, size = 8) => {
-    ensureRoom(d, size + 6);
     d.doc.setFont("helvetica", bold ? "bold" : "normal");
     d.doc.setFontSize(size);
     d.doc.setTextColor(30, 41, 59);
-    d.doc.text(cells[0], colX[0], d.y);
-    for (let i = 1; i < cells.length; i++) {
-      const w = (i < cells.length - 1 ? colX[i + 1] : PAGE_W - MARGIN) - colX[i] - 6;
-      const lines = d.doc.splitTextToSize(cells[i], w) as string[];
-      d.doc.text(lines.slice(0, 2), colX[i], d.y);
-    }
-    d.y += size + 8;
+    const wrapped = cells.map((c, i) => d.doc.splitTextToSize(c, colWidths[i]) as string[]);
+    const maxLines = Math.max(1, ...wrapped.map((w) => w.length));
+    ensureRoom(d, maxLines * (size + 2) + 6);
+    wrapped.forEach((w, i) => {
+      w.forEach((line, j) => d.doc.text(line, colX[i], d.y + j * (size + 2)));
+    });
+    d.y += maxLines * (size + 2) + 6;
   };
   drawRow([t.procedure, t.payerFee, t.clinicFee, t.payerPays, t.copay], true);
   for (const l of estimate.lines) {
@@ -242,21 +260,24 @@ export function generateConsentSheetPdf(input: ConsentInput): jsPDF {
   d.y += 4;
   text(d, `${t.oop}: ${formatCad(totals.patientOutOfPocket)}  (${t.copay} ${formatCad(totals.patientCopay)} + ${t.balance} ${formatCad(totals.balanceBillingDifference)})`, { size: 11, bold: true, color: [190, 24, 47] });
 
-  d.y = PAGE_H - 190;
+  // Push the note + signature block toward the bottom of page 1 only when
+  // there is room left; otherwise flow onto a fresh page.
+  if (d.y < PAGE_H - 190) d.y = PAGE_H - 190;
+  else ensureRoom(d, 150);
   text(d, t.note, { size: 8, color: [100, 116, 139] });
 
-  // Signature lines.
+  // Signature lines (kept above the FOOTER_RESERVE band: labels end at 680).
   d.doc.setDrawColor(120, 128, 140);
   d.doc.setLineWidth(0.7);
-  d.doc.line(MARGIN, PAGE_H - 120, MARGIN + 240, PAGE_H - 120);
-  d.doc.line(PAGE_W - MARGIN - 200, PAGE_H - 120, PAGE_W - MARGIN, PAGE_H - 120);
-  d.doc.line(MARGIN, PAGE_H - 70, MARGIN + 240, PAGE_H - 70);
+  d.doc.line(MARGIN, 636, MARGIN + 240, 636);
+  d.doc.line(PAGE_W - MARGIN - 200, 636, PAGE_W - MARGIN, 636);
+  d.doc.line(MARGIN, 666, MARGIN + 240, 666);
   d.doc.setFont("helvetica", "normal");
   d.doc.setFontSize(8);
   d.doc.setTextColor(100, 116, 139);
-  d.doc.text(t.sigPatient, MARGIN, PAGE_H - 108);
-  d.doc.text(`${t.date}:`, PAGE_W - MARGIN - 200, PAGE_H - 108);
-  d.doc.text(t.sigProvider, MARGIN, PAGE_H - 58);
+  d.doc.text(t.sigPatient, MARGIN, 650);
+  d.doc.text(`${t.date}:`, PAGE_W - MARGIN - 200, 650);
+  d.doc.text(t.sigProvider, MARGIN, 680);
 
   stampFooters(d.doc);
   return d.doc;

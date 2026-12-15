@@ -26,7 +26,9 @@ export default function Home() {
       ) : tab === "copay" ? (
         <CopayEstimator />
       ) : tab === "appeals" ? (
-        <AppealBuilder studio={studio} />
+        // Keyed on caseKey: switching cases/packs or New Case remounts the
+        // builder, clearing stale letters and re-seeding from the demo case.
+        <AppealBuilder key={studio.caseKey} studio={studio} />
       ) : (
         <TabPlaceholder tab={TABS.find((t) => t.id === tab) as (typeof TABS)[number]} />
       )}

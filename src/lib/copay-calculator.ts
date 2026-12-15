@@ -47,6 +47,7 @@ export const CDCP_COPAY_TIERS: readonly CopayPercent[] = [0, 40, 60];
 
 export interface EstimateLine {
   code: string;
+  province: Province;
   description: string;
   payerGridFee: number;
   clinicFee: number;
@@ -86,6 +87,7 @@ export function estimateCopay(rows: readonly FeeRow[], copayPercent: CopayPercen
     const balanceBillingDifference = round2(Math.max(0, r.clinicFee - r.payerFee));
     return {
       code: r.code,
+      province: r.province,
       description: r.description,
       payerGridFee: round2(r.payerFee),
       clinicFee: round2(r.clinicFee),

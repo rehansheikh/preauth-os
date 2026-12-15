@@ -30,7 +30,7 @@ export function CopayEstimator() {
   const [rows, setRows] = useState<FeeRow[]>([...ILLUSTRATIVE_FEE_GUIDES]);
   const [province, setProvince] = useState<Province | "ALL">("ON");
   const [copayPercent, setCopayPercent] = useState<CopayPercent>(40);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Set<string>>(new Set(["ON:27211", "ON:25711"]));
   const [csvErrors, setCsvErrors] = useState<{ line: number; message: string }[] | null>(null);
   const [clinicName, setClinicName] = useState("");
   const csvInputRef = useRef<HTMLInputElement>(null);
@@ -180,7 +180,7 @@ export function CopayEstimator() {
               {visibleRows.map((r) => {
                 const key = `${r.province}:${r.code}`;
                 const isSelected = selected.has(key);
-                const line = estimate.lines.find((l) => l.code === r.code && isSelected);
+                const line = estimate.lines.find((l) => l.province === r.province && l.code === r.code && isSelected);
                 return (
                   <tr key={key} className={`border-b border-slate-100 ${isSelected ? "bg-teal-50/40" : ""}`}>
                     <td className="py-2 pr-2">

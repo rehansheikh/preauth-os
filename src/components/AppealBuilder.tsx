@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { restorePhi } from "@/lib/phi-scrubber";
 import { appealDeadline } from "@/rules/engine";
-import { daysRemaining } from "@/lib/ui/appeal-utils";
+import { daysRemaining, scrubAppealPayload } from "@/lib/ui/appeal-utils";
 import { latencyPill } from "@/lib/ui/format";
 import { downloadPdf, generateAppealLetterPdf } from "@/lib/pdf-generator";
 import type { Studio } from "@/lib/ui/use-studio";
@@ -58,10 +58,17 @@ const DENIAL_OPTIONS: DenialOption[] = [
 ];
 
 export function AppealBuilder({ studio }: { studio: Studio }) {
-  const { pack, caseInput, scrubbed, patient } = studio;
-  const [pick, setPick] = useState<DenialOption | null>(DENIAL_OPTIONS[0]);
+  const { pack, caseInput, rawText, patient, activeSeedAppeal } = studio;
+  // Seeded from the loaded case's appeal metadata when present (e.g. the
+  // N05 demo denial). The panel is keyed on caseKey, so it re-initializes
+  // whenever the case is replaced.
+  const [pick, setPick] = useState<DenialOption | null>(
+    activeSeedAppeal?.denialCode === "N05"
+      ? (DENIAL_OPTIONS.find((o) => o.id === "N05") ?? DENIAL_OPTIONS[0])
+      : DENIAL_OPTIONS[0],
+  );
   const [customReason, setCustomReason] = useState("");
-  const [decisionDate, setDecisionDate] = useState("");
+  const [decisionDate, setDecisionDate] = useState(activeSeedAppeal?.decisionDate ?? "");
   const [letter, setLetter] = useState("");
   const [letterAi, setLetterAi] = useState<{ provider: string; latencyMs: number } | null>(null);
   const [deadline, setDeadline] = useState<string | null>(null);
@@ -87,13 +94,16 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
     setLoading(true);
     setError(null);
     try {
+      // Scrub notes + denial reason as ONE payload so token indices are
+      // unique across both, then send the de-identified parts.
+      const scrub = scrubAppealPayload(rawText, denialReason, patient.name ? [patient.name] : []);
       const res = await fetch("/api/appeal", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           case: caseInput,
-          notes: scrubbed.text,
-          denialReason,
+          notes: scrub.notesText,
+          denialReason: scrub.denialText,
           denialCode: pick?.code,
           decisionDate,
         }),
@@ -111,8 +121,8 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
       }
       setLetterAi(body.ai);
       setDeadline(body.appeal?.deadline ?? null);
-      // Re-hydrate tokens locally — the vault never left the browser.
-      setLetter(restorePhi(body.letter, scrubbed.vault));
+      // Re-hydrate with the single merged vault — collision-free.
+      setLetter(restorePhi(body.letter, scrub.vault));
     } catch {
       setError("Network error — could not reach /api/appeal.");
     } finally {

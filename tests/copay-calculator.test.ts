@@ -63,6 +63,23 @@ describe("copay calculator — math", () => {
     expect(formatCad(1234.5)).toBe("$1,234.50");
     expect(formatCad(0)).toBe("$0.00");
   });
+
+  it("preserves distinct province values when the same code exists in ON and BC", () => {
+    const e = estimateCopay(
+      [
+        { code: "27201", description: "Crown", province: "ON", payerFee: 1000, clinicFee: 1200 },
+        { code: "27201", description: "Crown", province: "BC", payerFee: 900, clinicFee: 1100 },
+      ],
+      40,
+    );
+    // Each province keeps its own line — no code-only matching.
+    expect(e.lines.map((l) => `${l.province}:${l.code}`)).toEqual(["ON:27201", "BC:27201"]);
+    expect(e.lines[0]).toMatchObject({ province: "ON", payerGridFee: 1000, patientOutOfPocket: 600 });
+    expect(e.lines[1]).toMatchObject({ province: "BC", payerGridFee: 900, patientOutOfPocket: 560 });
+    // Totals sum across both provinces.
+    expect(e.totals.payerGridFee).toBe(1900);
+    expect(e.totals.patientOutOfPocket).toBe(1160);
+  });
 });
 
 describe("copay calculator — illustrative guides", () => {

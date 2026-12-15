@@ -82,3 +82,13 @@ No raw prompts, API keys or billing data (see `CLAUDE.md`).
 **Model / Outcome**
 - Claude Code + Fireworks Nexus (Nexus Auto: Open + Closed).
 - ✅ `npm test` (117/117, incl. copay-calculator and image-sanitizer suites) · `npm run lint` · `npm run typecheck` · `npm run build` all pass; prod smoke test renders uploader, packet download and new tabs.
+
+---
+
+## Sprint 5.1 — 2026-12-15 — Sprint-5 PR Review Fixes
+
+- AppealBuilder now scrubs notes + denial reason as one combined payload (`scrubAppealPayload` in appeal-utils) so token indices never collide, and restores the letter with the single merged vault (unit-tested).
+- jsPDF layout hardening: font set before text measurement, per-line pagination, dynamic footer clearance above the page-number line, consent table wraps every column with max-line row advance, and proper French accents restored (Écart, payé, À LA CHARGE, fondée).
+- Bug fixes: New Case now clears attachments; EstimateLine carries `province` and the estimator matches rows by province:code so ALL mode shows per-province math; ON:27211 + ON:25711 preselected on tab open.
+- UX: AppealBuilder keyed on caseKey (stale letters cleared, seeded with the N05 demo denial date/reason); sample X-ray stamps the currently selected tooth.
+- ✅ npm test (123/123) · lint · typecheck · build all green.
