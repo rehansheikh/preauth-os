@@ -27,13 +27,20 @@ export default function Home() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  // Every tab change — nav click, role-pill shortcut, or tracker hand-off —
+  // lands at the top of the new tab's content instead of the old scroll offset.
+  const goToTab = (next: TabId) => {
+    setTab(next);
+    window.scrollTo({ top: 0 });
+  };
+
   // Role pills act as shortcuts: DSO HQ opens the DSO tab; leaving the DSO
   // role while on the DSO tab returns to the studio. Any tab stays freely
   // clickable.
   const handleRoleChange = (role: StudioRole) => {
     studio.setRole(role);
-    if (role === "dso-hq") setTab("dso");
-    else if (tab === "dso") setTab("studio");
+    if (role === "dso-hq") goToTab("dso");
+    else if (tab === "dso") goToTab("studio");
   };
 
   return (
@@ -44,7 +51,7 @@ export default function Home() {
       role={studio.role}
       onRoleChange={handleRoleChange}
       activeTab={tab}
-      onTabChange={setTab}
+      onTabChange={goToTab}
       phiBlurred={phiBlurred}
       onTogglePhiBlur={() => setPhiBlurred((v) => !v)}
     >
@@ -57,7 +64,7 @@ export default function Home() {
         // builder, clearing stale letters and re-seeding from the demo case.
         <AppealBuilder key={studio.caseKey} studio={studio} />
       ) : tab === "tracker" ? (
-        <PipelineTracker studio={studio} onOpenAppeals={() => setTab("appeals")} />
+        <PipelineTracker studio={studio} onOpenAppeals={() => goToTab("appeals")} />
       ) : (
         // Keyed on role so the default analytics mode follows the role pill:
         // Dentist / Front Desk → My Clinic (Live); DSO HQ → DSO Network (Demo).
