@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+<rect x="0" y="0" width="960" height="640" fill="#ffffff"/>
+<rect x="22.0" y="16" width="148" height="42" rx="8" fill="#eef7f5" stroke="#0f766e" stroke-width="1.2"/>
+<text x="96" y="35" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1c2b2a" text-anchor="middle">Browser</text>
+<text x="96" y="50" font-family="Helvetica, Arial, sans-serif" font-size="8.8" font-weight="normal" fill="#3f5350" text-anchor="middle">clinic device</text>
+<line x1="96" y1="58" x2="96" y2="600" stroke="#aebfc9" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="226.0" y="16" width="148" height="42" rx="8" fill="#eef7f5" stroke="#0f766e" stroke-width="1.2"/>
+<text x="300" y="35" font-family="Courier, monospace" font-size="11" font-weight="bold" fill="#1c2b2a" text-anchor="middle">guardedPost</text>
+<text x="300" y="50" font-family="Helvetica, Arial, sans-serif" font-size="8.8" font-weight="normal" fill="#3f5350" text-anchor="middle">pipeline</text>
+<line x1="300" y1="58" x2="300" y2="600" stroke="#aebfc9" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="446.0" y="16" width="148" height="42" rx="8" fill="#eef7f5" stroke="#0f766e" stroke-width="1.2"/>
+<text x="520" y="35" font-family="Courier, monospace" font-size="11" font-weight="bold" fill="#1c2b2a" text-anchor="middle">PHI firewall · Zod</text>
+<text x="520" y="50" font-family="Helvetica, Arial, sans-serif" font-size="8.8" font-weight="normal" fill="#3f5350" text-anchor="middle">validation</text>
+<line x1="520" y1="58" x2="520" y2="600" stroke="#aebfc9" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="646.0" y="16" width="148" height="42" rx="8" fill="#eef7f5" stroke="#0f766e" stroke-width="1.2"/>
+<text x="720" y="35" font-family="Courier, monospace" font-size="11" font-weight="bold" fill="#1c2b2a" text-anchor="middle">AI client</text>
+<text x="720" y="50" font-family="Helvetica, Arial, sans-serif" font-size="8.8" font-weight="normal" fill="#3f5350" text-anchor="middle">server-only</text>
+<line x1="720" y1="58" x2="720" y2="600" stroke="#aebfc9" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="810.0" y="16" width="148" height="42" rx="8" fill="#f5f7f9" stroke="#5b6b7a" stroke-width="1.2"/>
+<text x="884" y="35" font-family="Courier, monospace" font-size="11" font-weight="bold" fill="#1c2b2a" text-anchor="middle">Fireworks</text>
+<text x="884" y="50" font-family="Helvetica, Arial, sans-serif" font-size="8.8" font-weight="normal" fill="#3f5350" text-anchor="middle">or fallback</text>
+<line x1="884" y1="58" x2="884" y2="600" stroke="#aebfc9" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="96" y1="112" x2="293.0" y2="112.0" stroke="#0f766e" stroke-width="1.7"/><polygon points="300.0,112.0 293.0,108.8 293.0,115.2" fill="#0f766e"/><text x="198.0" y="106" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#1c2b2a" text-anchor="middle">POST JSON { case, notes: [tokens] }</text>
+<polyline points="300,136 356,136 356,166 300,166" fill="none" stroke="#0f766e" stroke-width="1.7"/>
+<line x1="352" y1="166" x2="309.0" y2="166.0" stroke="#0f766e" stroke-width="1.7"/><polygon points="302.0,166.0 309.0,169.2 309.0,162.8" fill="#0f766e"/>
+<text x="366" y="148" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#1c2b2a" text-anchor="start">1  rate limit (429) · content-type (415)</text>
+<text x="366" y="162" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#1c2b2a" text-anchor="start">2  64 KB body cap (413)</text>
+<line x1="300" y1="212" x2="513.0" y2="212.0" stroke="#0f766e" stroke-width="1.7"/><polygon points="520.0,212.0 513.0,208.8 513.0,215.2" fill="#0f766e"/><text x="410.0" y="206" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#1c2b2a" text-anchor="middle">3  containsRawPhi(all string fields)</text>
+<line x1="520" y1="240" x2="307.0" y2="240.0" stroke="#b45309" stroke-width="1.7" stroke-dasharray="5 4"/><polygon points="300.0,240.0 307.0,243.2 307.0,236.8" fill="#b45309"/><text x="410.0" y="234" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#1c2b2a" text-anchor="middle">raw PHI -&gt; 422 (types only, never values)</text>
+<line x1="300" y1="286" x2="513.0" y2="286.0" stroke="#0f766e" stroke-width="1.7"/><polygon points="520.0,286.0 513.0,282.9 513.0,289.1" fill="#0f766e"/><text x="410.0" y="280" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#1c2b2a" text-anchor="middle">4  Zod safeParse</text>
+<line x1="520" y1="314" x2="307.0" y2="314.0" stroke="#0f766e" stroke-width="1.7" stroke-dasharray="5 4"/><polygon points="300.0,314.0 307.0,317.1 307.0,310.9" fill="#0f766e"/><text x="410.0" y="308" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#1c2b2a" text-anchor="middle">typed input · else 400 (paths only)</text>
+<line x1="300" y1="362" x2="713.0" y2="362.0" stroke="#0f766e" stroke-width="1.7"/><polygon points="720.0,362.0 713.0,358.9 713.0,365.1" fill="#0f766e"/><text x="510.0" y="356" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#1c2b2a" text-anchor="middle">5  generate({ system, context, clinicalNotes })</text>
+<line x1="720" y1="408" x2="877.0" y2="408.0" stroke="#0f766e" stroke-width="1.7"/><polygon points="884.0,408.0 877.0,404.9 877.0,411.1" fill="#0f766e"/><text x="802.0" y="402" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#1c2b2a" text-anchor="middle">chat completion · max_tokens &lt;= 900</text>
+<text x="802" y="422" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#1c2b2a" text-anchor="middle">XML delimiters · 20 s timeout</text>
+<line x1="884" y1="448" x2="727.0" y2="448.0" stroke="#0f766e" stroke-width="1.7" stroke-dasharray="5 4"/><polygon points="720.0,448.0 727.0,451.1 727.0,444.9" fill="#0f766e"/><text x="802.0" y="442" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#1c2b2a" text-anchor="middle">text · or error / timeout</text>
+<line x1="720" y1="494" x2="307.0" y2="494.0" stroke="#0f766e" stroke-width="1.7" stroke-dasharray="5 4"/><polygon points="300.0,494.0 307.0,497.1 307.0,490.9" fill="#0f766e"/><text x="510.0" y="488" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#1c2b2a" text-anchor="middle">text + provider + latencyMs — deterministic template on failure</text>
+<line x1="300" y1="540" x2="103.0" y2="540.0" stroke="#0f766e" stroke-width="1.7" stroke-dasharray="5 4"/><polygon points="96.0,540.0 103.0,543.1 103.0,536.9" fill="#0f766e"/><text x="198.0" y="534" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#1c2b2a" text-anchor="middle">{ narrative, ai, evaluation, latencyMs }</text>
+<text x="20" y="610" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#3f5350" text-anchor="start">Every POST runs the same guard order. Error bodies echo schema paths and PHI types — never values.</text>
+<text x="20" y="626" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" fill="#3f5350" text-anchor="start">Route handlers never log request bodies: only route, status, latency and error class.</text>
+</svg>

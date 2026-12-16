@@ -52,6 +52,11 @@ npm run lint
 
 Next.js 16 (App Router) · TypeScript (strict) · Tailwind CSS v4 · Lucide · Zod 4 · Vitest
 
+## Documentation
+
+- [System Design](docs/SYSTEM_DESIGN.md) — architecture, data model, security & privacy design, API reference, testing strategy ([PDF](docs/SYSTEM_DESIGN.pdf))
+- [Analytics Spec](docs/ANALYTICS_SPEC.md) — the Analytics & DSO HQ capability
+
 ## Disclaimer
 
 PreAuthOS is an administrative documentation aid. It is **not a medical device (non-SaMD)** and does not diagnose, treat or give clinical advice. Fee guides and policy rules are illustrative. The project is not affiliated with or endorsed by any payer. All demo data is fictional.
