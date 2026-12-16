@@ -1,9 +1,13 @@
 import type { Verdict } from "@/rules/schema";
 
-/** Latency pill text, e.g. "240ms · Fireworks" or "12ms · Deterministic Fallback". */
-export function latencyPill(ai: { provider: string; latencyMs: number }): string {
+/** Latency pill text, e.g. "240ms · Fireworks · deepseek-v4p1-flash-1214-ultrafast"
+ * or "12ms · Deterministic Fallback". With FIREWORKS_MODEL=auto the Nexus
+ * router resolves to a concrete model — the pill shows the model that actually
+ * served the request. */
+export function latencyPill(ai: { provider: string; latencyMs: number; model?: string }): string {
   const provider = ai.provider === "fireworks" ? "Fireworks" : "Deterministic Fallback";
-  return `${ai.latencyMs}ms · ${provider}`;
+  const model = ai.provider === "fireworks" && ai.model?.trim() ? ` · ${ai.model.trim()}` : "";
+  return `${ai.latencyMs}ms · ${provider}${model}`;
 }
 
 export const VERDICT_META: Record<

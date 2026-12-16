@@ -69,7 +69,7 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
   const [customReason, setCustomReason] = useState("");
   const [decisionDate, setDecisionDate] = useState(activeSeedAppeal?.decisionDate ?? "");
   const [letter, setLetter] = useState("");
-  const [letterAi, setLetterAi] = useState<{ provider: string; latencyMs: number } | null>(null);
+  const [letterAi, setLetterAi] = useState<{ provider: string; latencyMs: number; model?: string } | null>(null);
   const [deadline, setDeadline] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -110,7 +110,7 @@ export function AppealBuilder({ studio }: { studio: Studio }) {
       const body = (await res.json().catch(() => null)) as {
         letter?: string;
         appeal?: { deadline: string };
-        ai?: { provider: string; latencyMs: number };
+        ai?: { provider: string; latencyMs: number; model?: string };
         message?: string;
         error?: string;
       } | null;
