@@ -56,6 +56,7 @@ Next.js 16 (App Router) · TypeScript (strict) · Tailwind CSS v4 · Lucide · Z
 
 - [System Design](docs/SYSTEM_DESIGN.md) — architecture, data model, security & privacy design, API reference, testing strategy ([PDF](docs/SYSTEM_DESIGN.pdf))
 - [Analytics Spec](docs/ANALYTICS_SPEC.md) — the Analytics & DSO HQ capability
+- [Roadmap](docs/ROADMAP.md) — next-up candidates (Sprint 9: Sun Life EOB parser + Policy Pack Studio / NIHB pack) and unscheduled backlog
 
 ## Disclaimer
 
