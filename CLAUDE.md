@@ -17,6 +17,14 @@ On each new sprint prompt:
 2. Append a clean, high-level entry to `NEXUS_LOG.md`: **date, feature summary, model / outcome**.
    - **Never** include raw prompts, API keys, tokens, headers, or billing/credit data.
 
+## SonarQube Quality Gate
+
+Every PR must pass the SonarQube Cloud Quality Gate:
+
+- **Duplication on new code ≤ 3%.** Never define large static lookup/i18n/policy datasets as parallel TypeScript object literals — store them in `.json` data files (see `src/lib/i18n/catalog.json` + the typed wrapper in `src/lib/i18n/messages.ts`) or load them from the existing policy-pack JSONs. Extract shared helpers/components instead of duplicating JSX or logic blocks.
+- Keep **cognitive complexity** low (early returns, small pure functions).
+- **Zero** unused vars/imports and **zero** security hotspots.
+
 ## Zero-PHI boundaries
 
 - **Never log clinical payloads.** API routes may log route name, status code, latency and error *class* only. Never log request bodies, notes, narratives or patient fields.

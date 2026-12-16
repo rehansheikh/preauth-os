@@ -156,3 +156,18 @@ No raw prompts, API keys or billing data (see `CLAUDE.md`).
 **Model / Outcome**
 - Claude Code + Fireworks Nexus, **Ultra-fast mode** (Nexus Auto: Open + Closed).
 - ✅ `npm test` (179/179, prior 168 intact) · `npm run lint` · `npm run typecheck` · `npm run build`; prod smoke test: SSR defaults to EN (server snapshot), toggle + Blur PHI render, `<html lang>` managed client-side.
+
+---
+
+## Sprint 8.1 — 2026-12-16 — SonarQube Duplication Fix (PR #6 Quality Gate)
+
+**Feature**
+- SonarQube Cloud failed PR #6's gate at 44.6% duplication on new code: `src/lib/i18n/messages.ts` held two ~340-line parallel `en`/`fr` object literals that triggered the TypeScript copy-paste detector.
+- Strings moved to `src/lib/i18n/catalog.json` (289 paired `{ "en", "fr" }` entries, key order preserved, generated mechanically — no hand transcription) and `messages.ts` shrunk to a ~45-line typed wrapper.
+- Compile-time safety preserved without weakening tests: `MessageKey` is the literal key union of the JSON import, and a `PairedCatalog` assignment guard fails the build if any entry lacks a locale (verified by deleting an `fr` value → TS2322 naming the key). Per-locale records stay mutable so the runtime fallback-chain test still passes.
+- Audited every other Sprint 8 file's added lines for repeated ≥6-line blocks (stricter than SonarQube's ~10-line threshold): none found — no helper extraction required.
+- `CLAUDE.md`: new SonarQube Quality Gate rule (duplication on new code ≤ 3% — static datasets in `.json`, not parallel TS literals; low cognitive complexity; zero unused vars/imports; zero security hotspots).
+
+**Model / Outcome**
+- Claude Code + Fireworks Nexus (Nexus Auto: Open + Closed).
+- ✅ `npm test` (179/179, i18n suite 11/11 unmodified) · `npm run lint` · `npm run typecheck` · `npm run build` all pass.
