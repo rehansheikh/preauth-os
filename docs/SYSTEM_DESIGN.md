@@ -39,28 +39,7 @@ PreAuthOS moves the payer's rules to the moment of booking. Given a case (de-ide
 
 ## 2. System Context
 
-```mermaid
-flowchart LR
-  subgraph Browser["Clinic browser (trusted for PHI)"]
-    UI[Readiness Studio\n5 tabs]
-    Scrub[PHI scrubber\n+ token vault]
-    Engine[Rules engine\n(client-side copy)]
-    PDF[PDF generator]
-    Store[(localStorage\npipeline + locale)]
-  end
-  subgraph Server["Next.js API routes (untrusted payload zone)"]
-    Guard[guardedPost pipeline]
-    AI[AI client\nFireworks / fallback]
-  end
-  Packs[(Policy Packs\n4 JSON)]:::data
-  Sandbox[Payer gateway sandbox\nCDAnet v4 / X12 278 / OCF-18]:::data
-  UI -->|scrubbed payload| Guard
-  Guard --> AI
-  Engine -.reads.- Packs
-  UI -.reads.- Engine
-  AI -.simulates.- Sandbox
-  classDef data fill:#eef,stroke:#99c;
-```
+![System context — clinic browser, hardened API routes, policy packs and the simulated payer gateway](diagrams/architecture.svg)
 
 **Trust boundaries.** PHI exists only inside the browser (clinic-controlled). Everything crossing the network is tokenized and schema-validated. The server treats every payload as untrusted: it re-checks for PHI *before* validation, never logs bodies, and rate-limits per IP.
 
@@ -76,26 +55,7 @@ Three layers, deliberately thin:
 
 ### 3.1 Request lifecycle (POST /api/narrative, representative)
 
-```mermaid
-sequenceDiagram
-  participant B as Browser (scrubbed payload)
-  participant G as guardedPost pipeline
-  participant Z as Zod schema
-  participant F as PHI firewall
-  participant A as AI client
-  B->>G: JSON { case, notes:[tokens] }
-  G->>G: rate limit (per-IP sliding window) → 429
-  G->>G: content-type + 64 KB body cap → 415/413
-  G->>F: containsRawPhi(all string fields)
-  F-->>G: raw PHI found → 422 (types only, never values)
-  G->>Z: safeParse → 400 (paths only, never values)
-  Z-->>G: typed input
-  G->>A: generate({system, context, clinicalNotes})
-  A->>A: Fireworks call (max_tokens ≤ 900, XML delimiters)
-  A-->>A: on error/timeout → deterministic template
-  A-->>G: text + provider + latency
-  G-->>B: { narrative, ai, evaluation, latencyMs }
-```
+![Request lifecycle — the guardedPost pipeline from scrub to latency-stamped response](diagrams/request-lifecycle.svg)
 
 ---
 
@@ -215,6 +175,8 @@ All patient/provider fields are placeholder tokens (`[PATIENT_NAME]`, `[PROVIDER
 ## 6. Rules Engine
 
 `evaluateCase(pack, caseInput)` — pure, no clock/randomness/IO.
+
+![Rules engine evaluation pipeline — seven deterministic checks feeding a score and verdict](diagrams/rules-pipeline.svg)
 
 **Pipeline per procedure line:**
 
