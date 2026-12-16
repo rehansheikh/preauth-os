@@ -601,7 +601,7 @@ function CopilotPanel({ studio, phiBlurred = false }: { studio: Studio; phiBlurr
   const { t } = useI18n();
   const [lint, setLint] = useState<{ latencyMs: number; ok: boolean; error?: string } | null>(null);
   const [lintLoading, setLintLoading] = useState(false);
-  const [narrativeAi, setNarrativeAi] = useState<{ provider: string; latencyMs: number } | null>(null);
+  const [narrativeAi, setNarrativeAi] = useState<{ provider: string; latencyMs: number; model?: string } | null>(null);
   const [narrativeText, setNarrativeText] = useState("");
   const [narrativeLoading, setNarrativeLoading] = useState(false);
   const [narrativeError, setNarrativeError] = useState<string | null>(null);
@@ -633,7 +633,7 @@ function CopilotPanel({ studio, phiBlurred = false }: { studio: Studio; phiBlurr
       const res = await post("/api/narrative", { case: caseInput, notes: scrubbed.text });
       const body = (await res.json().catch(() => null)) as {
         narrative?: string;
-        ai?: { provider: string; latencyMs: number };
+        ai?: { provider: string; latencyMs: number; model?: string };
         message?: string;
         error?: string;
       } | null;

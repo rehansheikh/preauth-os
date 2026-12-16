@@ -184,3 +184,15 @@ No raw prompts, API keys or billing data (see `CLAUDE.md`).
 **Model / Outcome**
 - Claude Code + Fireworks Nexus (Nexus Auto: Open + Closed).
 - ✅ `npm test` (180/180, incl. new DSO KPI i18n regression test) · `npm run lint` · `npm run typecheck` · `npm run build`.
+
+## Final Polish — 2026-12-16 — Reasoning-Model Headroom, Resolved Nexus Model & Judge-Ready README (branch `polish/final-readme-and-reasoning-cap`)
+
+**Feature**
+- Raised `MAX_TOKENS_CAP` 900 → 2400 in `src/lib/ai/client.ts` so reasoning models routed by Fireworks Nexus Auto (e.g. `deepseek-v4p1-flash-1214-ultrafast`) have headroom for both `reasoning_content` and full untruncated multi-procedure narratives (API schema bound of 4000 already accommodates it).
+- `FireworksAIClient.generate()` now reads `data.model` from the Fireworks response and returns it when non-empty (else the configured model), and `latencyPill()` surfaces the resolved model id — so `FIREWORKS_MODEL=auto` shows the actual Nexus-selected model in the Studio and Appeal Builder latency pills. `.env.example` now documents `FIREWORKS_MODEL=auto`.
+- Unit tests added in `tests/security-ai-storage.test.ts`: resolved-model surfacing (trimmed) + fallback to configured id when absent, and a cap-headroom assertion.
+- `README.md` rewritten judge-ready: live demo link, CDCP problem summary, tour of all 5 live modules + bilingual EN/FR UI + privacy blur, Dual Fireworks Nexus integration (built with + powered by), docs links, Buildathon Rule 4 & Rule 8 disclosures, non-SaMD disclaimer.
+
+**Model / Outcome**
+- Claude Code + Fireworks Nexus (Nexus Auto: Open + Closed).
+- ✅ `npm test` (181/181) · `npm run lint` · `npm run typecheck` · `npm run build` all pass.

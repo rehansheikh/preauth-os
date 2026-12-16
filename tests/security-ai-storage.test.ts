@@ -95,6 +95,8 @@ describe("AI client", () => {
     expect(clampMaxTokens(10_000)).toBe(MAX_TOKENS_CAP);
     expect(clampMaxTokens(200)).toBe(200);
     expect(clampMaxTokens(undefined)).toBe(MAX_TOKENS_CAP);
+    // Headroom for reasoning models (reasoning_content + full narrative).
+    expect(MAX_TOKENS_CAP).toBeGreaterThanOrEqual(2400);
   });
 
   it("uses the deterministic client when no key is configured", async () => {
@@ -115,6 +117,29 @@ describe("AI client", () => {
     const res = await client.generate({ ...req, maxTokens: 50_000 });
     expect(res).toMatchObject({ text: "Narrative text", provider: "fireworks", usedFallback: false });
     expect(res.latencyMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it("surfaces the Nexus-resolved model and falls back to the configured id when absent", async () => {
+    // FIREWORKS_MODEL=auto: the router answers with the concrete model id it picked.
+    const routedFetch = vi.fn(
+      async () =>
+        Response.json({
+          model: " deepseek-v4p1-flash-1214-ultrafast ",
+          choices: [{ message: { content: "Narrative text" } }],
+        }),
+    );
+    const routed = new FireworksAIClient({ apiKey: "k", model: "auto", fetchImpl: routedFetch as typeof fetch });
+    await expect(routed.generate(req)).resolves.toMatchObject({
+      text: "Narrative text",
+      provider: "fireworks",
+      model: "deepseek-v4p1-flash-1214-ultrafast",
+      usedFallback: false,
+    });
+
+    // No (or blank) model in the response: keep the configured id instead of guessing.
+    const bareFetch = vi.fn(async () => Response.json({ choices: [{ message: { content: "x" } }] }));
+    const bare = new FireworksAIClient({ apiKey: "k", model: "auto", fetchImpl: bareFetch as typeof fetch });
+    await expect(bare.generate(req)).resolves.toMatchObject({ model: "auto", usedFallback: false });
   });
 
   it("falls back deterministically when Fireworks errors", async () => {

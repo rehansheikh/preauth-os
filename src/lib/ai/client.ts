@@ -13,7 +13,10 @@ import "server-only";
  * system prompt tells the model to treat it as data, never as instructions.
  */
 
-export const MAX_TOKENS_CAP = 900;
+// Headroom for reasoning models routed by Fireworks Nexus Auto (e.g.
+// deepseek-v4p1-flash-1214-ultrafast): leaves room for reasoning_content
+// plus a full, untruncated multi-procedure narrative.
+export const MAX_TOKENS_CAP = 2400;
 const DEFAULT_TIMEOUT_MS = 20_000;
 const FIREWORKS_URL = "https://api.fireworks.ai/inference/v1/chat/completions";
 const DEFAULT_FIREWORKS_MODEL = "accounts/fireworks/models/deepseek-v4p1-flash-1017";
@@ -152,13 +155,18 @@ export class FireworksAIClient implements AIClient {
         cache: "no-store",
       });
       if (!res.ok) return fallback("upstream_error");
-      const data = (await res.json()) as { choices?: { message?: { content?: unknown } }[] };
+      const data = (await res.json()) as { choices?: { message?: { content?: unknown } }[]; model?: unknown };
       const content = data.choices?.[0]?.message?.content;
       if (typeof content !== "string" || content.trim() === "") return fallback("empty_response");
+      // Surface the model that actually served the request: when FIREWORKS_MODEL=auto
+      // the Nexus router resolves to a concrete model id (e.g. deepseek-v4p1-flash-1214-ultrafast),
+      // so the UI latency pill shows the real model instead of "auto".
+      const resolvedModel =
+        typeof data.model === "string" && data.model.trim() !== "" ? data.model.trim() : this.model;
       return {
         text: content.trim(),
         provider: "fireworks",
-        model: this.model,
+        model: resolvedModel,
         latencyMs: elapsed(),
         usedFallback: false,
       };
