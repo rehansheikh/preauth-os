@@ -138,3 +138,24 @@ describe("fmt() placeholder substitution", () => {
     expect(fmt("no placeholders", {})).toBe("no placeholders");
   });
 });
+
+describe("live-QA regression — DSO KPI card labels render translated titles", () => {
+  const DSO_KPI_KEYS: MessageKey[] = [
+    "dso.kpiFirstPass",
+    "dso.kpiProtected",
+    "dso.kpiAppeals",
+    "dso.kpiHours",
+  ];
+
+  it("translates every DSO KPI key in both locales — never the raw key", () => {
+    for (const key of DSO_KPI_KEYS) {
+      const enTitle = t("en", key);
+      const frTitle = t("fr", key);
+      expect(enTitle, `${key} rendered its raw key in EN`).not.toBe(key);
+      expect(frTitle, `${key} rendered its raw key in FR`).not.toBe(key);
+      expect(frTitle, `${key} is untranslated in FR`).not.toBe(enTitle);
+      expect(enTitle.trim().length).toBeGreaterThan(3);
+      expect(frTitle.trim().length).toBeGreaterThan(3);
+    }
+  });
+});

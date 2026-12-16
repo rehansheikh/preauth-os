@@ -171,3 +171,16 @@ No raw prompts, API keys or billing data (see `CLAUDE.md`).
 **Model / Outcome**
 - Claude Code + Fireworks Nexus (Nexus Auto: Open + Closed).
 - ✅ `npm test` (179/179, i18n suite 11/11 unmodified) · `npm run lint` · `npm run typecheck` · `npm run build` all pass.
+
+## Live QA Fixes — 2026-12-16 — Playwright + Visual PDF QA on Vercel (branch `fix/live-qa-visual-bugs`)
+
+**Feature**
+- French Procedure dropdown: `procOptions` groups are now the stable enum `"covered" | "excluded"` with only the `<optgroup label>` translated — the EN-string group match left the dropdown empty in FR.
+- DSO HQ: the 4 KPI cards render `{t(label)}` instead of raw i18n keys (`dso.kpiFirstPass`, etc.); the 8-column clinic benchmark table is full-width above the Denial Drivers section (no more clipping of `Revenue at risk` on desktop).
+- Consent PDF: the teal divider now draws at `d.y - 8` with `d.y += 6` of clearance before the balance-billing row, so it sits between rows instead of striking through the text.
+- Privacy blur: the Clinical notes textarea and the re-hydrated AI Copilot narrative textarea also get `blur-sm select-none` when the front-desk privacy screen is active.
+- Tab switches (nav, role-pill shortcut, tracker hand-off) now scroll to the top of the page.
+
+**Model / Outcome**
+- Claude Code + Fireworks Nexus (Nexus Auto: Open + Closed).
+- ✅ `npm test` (180/180, incl. new DSO KPI i18n regression test) · `npm run lint` · `npm run typecheck` · `npm run build`.

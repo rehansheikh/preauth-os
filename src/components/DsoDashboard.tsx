@@ -202,7 +202,7 @@ export function DsoDashboard() {
             <div key={label} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
               <p className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
                 <Icon className={`h-3.5 w-3.5 ${tone}`} aria-hidden />
-                {label}
+                {t(label)}
               </p>
               <p className={`mt-1 text-lg font-bold ${tone}`}>{value}</p>
               <p className="mt-0.5 text-[11px] text-slate-400">{sub}</p>
@@ -211,7 +211,9 @@ export function DsoDashboard() {
         </div>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+      {/* Full-width benchmark table above the drivers: all 8 columns,
+          including Revenue at risk, fit on desktop without clipping. */}
+      <div className="flex flex-col gap-4">
         <section aria-label={t("dso.tableAria")} className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table className="w-full min-w-[760px] text-left text-xs">
             <thead>

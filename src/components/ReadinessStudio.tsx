@@ -254,17 +254,20 @@ export function ReadinessStudio({ studio, phiBlurred = false }: { studio: Studio
     }
   };
 
+  // Stable enum group keys — never locale-dependent strings, so the optgroup
+  // filter works identically in EN and FR; only the <optgroup label> is
+  // translated at render time.
   const procedureOptions = (p: PolicyPack) => [
     ...p.procedures.map((proc) => ({
       value: proc.code,
       label: `${proc.code} — ${proc.description}`,
-      group: "Covered procedures",
+      group: "covered" as const,
     })),
     ...p.exclusions.flatMap((ex) =>
       ex.codes.map((code) => ({
         value: code,
         label: `${code} — ${ex.label} (${ex.id})`,
-        group: "Excluded codes",
+        group: "excluded" as const,
       })),
     ),
   ];
@@ -365,11 +368,11 @@ export function ReadinessStudio({ studio, phiBlurred = false }: { studio: Studio
             <Field label={t("studio.fieldProcedure")} htmlFor="p-proc">
               <select id="p-proc" className={inputClass} value={state.procedureCode}
                 onChange={(e) => studio.patch({ procedureCode: e.target.value })}>
-                {[t("studio.groupCovered"), t("studio.groupExcluded")].map((group) => {
+                {(["covered", "excluded"] as const).map((group) => {
                   const options = procOptions.filter((o) => o.group === group);
                   if (options.length === 0) return null;
                   return (
-                    <optgroup key={group} label={group}>
+                    <optgroup key={group} label={t(group === "covered" ? "studio.groupCovered" : "studio.groupExcluded")}>
                       {options.map((o) => (
                         <option key={o.value} value={o.value}>{o.label}</option>
                       ))}
@@ -515,7 +518,7 @@ export function ReadinessStudio({ studio, phiBlurred = false }: { studio: Studio
             <textarea
               id="p-notes"
               rows={4}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm leading-6 text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none"
+              className={`mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm leading-6 text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none ${phiBlurred ? "blur-sm select-none" : ""}`}
               placeholder={t("studio.notesPlaceholder")}
               value={state.notes}
               onChange={(e) => studio.patch({ notes: e.target.value })}
@@ -582,7 +585,7 @@ export function ReadinessStudio({ studio, phiBlurred = false }: { studio: Studio
 
           {/* Keyed on caseKey: switching demo cases, packs or New Case remounts
               the panel, clearing stale lint/narrative state cleanly. */}
-          <CopilotPanel key={studio.caseKey} studio={studio} />
+          <CopilotPanel key={studio.caseKey} studio={studio} phiBlurred={phiBlurred} />
         </div>
       </div>
     </div>
@@ -593,7 +596,7 @@ export function ReadinessStudio({ studio, phiBlurred = false }: { studio: Studio
  * AI Copilot panel. Owns its lint/narrative state so it can be remounted
  * (via caseKey) to reset outputs whenever the active case is replaced.
  */
-function CopilotPanel({ studio }: { studio: Studio }) {
+function CopilotPanel({ studio, phiBlurred = false }: { studio: Studio; phiBlurred?: boolean }) {
   const { caseInput, scrubbed, pack, evaluation } = studio;
   const { t } = useI18n();
   const [lint, setLint] = useState<{ latencyMs: number; ok: boolean; error?: string } | null>(null);
@@ -790,7 +793,7 @@ function CopilotPanel({ studio }: { studio: Studio }) {
           </div>
           <textarea
             rows={10}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm leading-6 text-slate-800 focus:border-teal-600 focus:outline-none"
+            className={`mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm leading-6 text-slate-800 focus:border-teal-600 focus:outline-none ${phiBlurred ? "blur-sm select-none" : ""}`}
             value={narrativeText}
             onChange={(e) => setNarrativeText(e.target.value)}
           />

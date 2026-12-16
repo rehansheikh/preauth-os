@@ -252,8 +252,12 @@ export function generateConsentSheetPdf(input: ConsentInput): jsPDF {
   for (const l of estimate.lines) {
     drawRow([`${l.code} ${l.description}`, formatCad(l.payerGridFee), formatCad(l.clinicFee), formatCad(l.payerPays), formatCad(l.patientCopay)]);
   }
+  // Teal rule sits in the gap between the last procedure row and the
+  // balance-billing row: draw it above the row's ascenders and push the row
+  // down so the line never strikes through its text.
   d.doc.setDrawColor(15, 118, 110);
-  d.doc.line(MARGIN, d.y - 4, PAGE_W - MARGIN, d.y - 4);
+  d.doc.line(MARGIN, d.y - 8, PAGE_W - MARGIN, d.y - 8);
+  d.y += 6;
 
   const totals = estimate.totals;
   drawRow([t.balance, "", "", "", formatCad(totals.balanceBillingDifference)], true);
