@@ -1,0 +1,1158 @@
+{
+  "shell.tagline": {
+    "en": "Privacy-first pre-authorization · Zero-PHI",
+    "fr": "Préautorisation axée sur la confidentialité · Zéro-RPS"
+  },
+  "shell.language": {
+    "en": "Language / Langue",
+    "fr": "Langue / Language"
+  },
+  "shell.live": {
+    "en": "My Clinic (Live)",
+    "fr": "Ma clinique (en direct)"
+  },
+  "shell.network": {
+    "en": "DSO Network (Demo)",
+    "fr": "Réseau DSO (démo)"
+  },
+  "shell.blurPhi": {
+    "en": "Blur PHI",
+    "fr": "Masquer les RPS"
+  },
+  "shell.blurHint": {
+    "en": "Blur PHI for the front desk (Ctrl+Shift+L)",
+    "fr": "Masquer les RPS à l'accueil (Ctrl+Shift+L)"
+  },
+  "role.dentist": {
+    "en": "Dentist",
+    "fr": "Dentiste"
+  },
+  "role.frontDesk": {
+    "en": "Front Desk",
+    "fr": "Accueil"
+  },
+  "role.dso": {
+    "en": "DSO HQ",
+    "fr": "Siège DSO"
+  },
+  "tab.studio": {
+    "en": "Readiness Studio",
+    "fr": "Studio de conformité"
+  },
+  "tab.copay": {
+    "en": "Co-Pay Estimator",
+    "fr": "Estimateur de co-paiement"
+  },
+  "tab.appeals": {
+    "en": "Denial Appeals",
+    "fr": "Appels de refus"
+  },
+  "tab.tracker": {
+    "en": "Pre-Auth Tracker",
+    "fr": "Suivi des préautorisations"
+  },
+  "tab.dso": {
+    "en": "Analytics & DSO HQ",
+    "fr": "Analytique et DSO"
+  },
+  "footer.regulatory": {
+    "en": "PreAuthOS is an administrative documentation aid. It is not a medical device (non-SaMD) and does not diagnose, treat or provide clinical advice. All clinical decisions remain the responsibility of the licensed provider. Policy rules, fee guides, frequency limits and co-pay tiers shown are illustrative encodings for demonstration. Verify against the payer's current official documentation before submitting a claim. Not affiliated with or endorsed by any payer.",
+    "fr": "PreAuthOS est un outil administratif de documentation. Il ne s'agit pas d'un dispositif médical (non-DMD) et il ne pose aucun diagnostic, ne traite pas et ne fournit aucun avis clinique. Toutes les décisions cliniques demeurent la responsabilité du fournisseur autorisé. Les règles de police, barèmes d'honoraires, limites de fréquence et paliers de co-paiement affichés sont des encodages illustratifs de démonstration. Vérifiez-les auprès de la documentation officielle actuelle du payeur avant de soumettre une réclamation. Aucune affiliation avec un payeur, aucune approbation de sa part."
+  },
+  "privacy.active": {
+    "en": "Privacy screen active",
+    "fr": "Écran de confidentialité activé"
+  },
+  "common.all": {
+    "en": "All",
+    "fr": "Tous"
+  },
+  "common.copy": {
+    "en": "Copy",
+    "fr": "Copier"
+  },
+  "common.copied": {
+    "en": "Copied",
+    "fr": "Copié"
+  },
+  "common.downloadPdf": {
+    "en": "Download PDF",
+    "fr": "Télécharger le PDF"
+  },
+  "common.exportCsv": {
+    "en": "Export CSV",
+    "fr": "Exporter en CSV"
+  },
+  "common.downloadExecPdf": {
+    "en": "Download Executive Report PDF",
+    "fr": "Télécharger le rapport exécutif (PDF)"
+  },
+  "common.close": {
+    "en": "Close",
+    "fr": "Fermer"
+  },
+  "status.draft": {
+    "en": "Draft",
+    "fr": "Brouillon"
+  },
+  "status.ready": {
+    "en": "Ready",
+    "fr": "Prêt"
+  },
+  "status.submitted": {
+    "en": "Submitted",
+    "fr": "Soumis"
+  },
+  "status.approved": {
+    "en": "Approved",
+    "fr": "Approuvé"
+  },
+  "status.denied": {
+    "en": "Denied",
+    "fr": "Refusé"
+  },
+  "driver.RAD-MISS": {
+    "en": "Missing pre-op radiograph",
+    "fr": "Radiographie préopératoire manquante"
+  },
+  "driver.RAD-STALE": {
+    "en": "Stale >12 mo X-ray",
+    "fr": "Radiographie périmée (> 12 mois)"
+  },
+  "driver.PERIO-MISS": {
+    "en": "Missing 6-pt perio chart",
+    "fr": "Sondage parodontal 6 points manquant"
+  },
+  "driver.N05": {
+    "en": "N05 non-covered implant",
+    "fr": "Implant non couvert (N05)"
+  },
+  "driver.FREQ-CAP": {
+    "en": "Frequency cap exceeded",
+    "fr": "Limite de fréquence dépassée"
+  },
+  "driver.other": {
+    "en": "Other",
+    "fr": "Autre"
+  },
+  "studio.title": {
+    "en": "Clinical Input",
+    "fr": "Saisie clinique"
+  },
+  "roleHint.dentist": {
+    "en": "Full clinical input",
+    "fr": "Saisie clinique complète"
+  },
+  "roleHint.frontDesk": {
+    "en": "Simplified intake — clinical fields stay editable",
+    "fr": "Saisie simplifiée — les champs cliniques restent modifiables"
+  },
+  "roleHint.dso": {
+    "en": "Multi-site oversight view (demo)",
+    "fr": "Vue de surveillance multisite (démo)"
+  },
+  "studio.identifiers": {
+    "en": "Patient identifiers — Browser-Local Only",
+    "fr": "Identifiants du patient — locaux au navigateur uniquement"
+  },
+  "studio.demos": {
+    "en": "One-click demos",
+    "fr": "Démos en un clic"
+  },
+  "studio.newCase": {
+    "en": "New Case",
+    "fr": "Nouveau cas"
+  },
+  "studio.fieldName": {
+    "en": "Patient name",
+    "fr": "Nom du patient"
+  },
+  "studio.fieldDob": {
+    "en": "Date of birth",
+    "fr": "Date de naissance"
+  },
+  "studio.fieldId": {
+    "en": "CDCP / Member ID",
+    "fr": "ID RPCS / n° de membre"
+  },
+  "studio.fieldPhone": {
+    "en": "Phone",
+    "fr": "Téléphone"
+  },
+  "studio.fieldPostal": {
+    "en": "Postal code",
+    "fr": "Code postal"
+  },
+  "studio.fieldAge": {
+    "en": "Patient age",
+    "fr": "Âge du patient"
+  },
+  "studio.fieldQty": {
+    "en": "Quantity",
+    "fr": "Quantité"
+  },
+  "studio.fieldTier": {
+    "en": "Co-pay tier",
+    "fr": "Palier de co-paiement"
+  },
+  "studio.fieldProcedure": {
+    "en": "Procedure",
+    "fr": "Acte"
+  },
+  "studio.groupCovered": {
+    "en": "Covered procedures",
+    "fr": "Actes couverts"
+  },
+  "studio.groupExcluded": {
+    "en": "Excluded codes",
+    "fr": "Codes exclus"
+  },
+  "studio.linked": {
+    "en": "Linked procedure lines",
+    "fr": "Lignes d'actes liées"
+  },
+  "studio.site": {
+    "en": "Site / Tooth / Region",
+    "fr": "Site / dent / région"
+  },
+  "studio.history": {
+    "en": "Prior history",
+    "fr": "Antécédents"
+  },
+  "studio.notes": {
+    "en": "Clinical notes",
+    "fr": "Notes cliniques"
+  },
+  "studio.notesNotice": {
+    "en": "Identifiers are tokenized before anything leaves the browser",
+    "fr": "Les identifiants sont symbolisés avant tout envoi hors du navigateur"
+  },
+  "studio.notesPlaceholder": {
+    "en": "Clinical findings, charting notes… (PHI is auto-tokenized)",
+    "fr": "Constats cliniques, notes de sondage… (les RPS sont symbolisés automatiquement)"
+  },
+  "studio.dictate": {
+    "en": "Dictate",
+    "fr": "Dicter"
+  },
+  "studio.stopDictation": {
+    "en": "Stop dictation",
+    "fr": "Arrêter la dictée"
+  },
+  "studio.odoHeading": {
+    "en": "Odontogram — click a tooth to set the site",
+    "fr": "Odontogramme — cliquez sur une dent pour définir le site"
+  },
+  "studio.odoSelect": {
+    "en": "Select",
+    "fr": "Sélection"
+  },
+  "studio.odoCrown": {
+    "en": "Prior crown",
+    "fr": "Couronne antérieure"
+  },
+  "studio.odoImplant": {
+    "en": "Implant",
+    "fr": "Implant"
+  },
+  "studio.odoMissing": {
+    "en": "Missing",
+    "fr": "Absente"
+  },
+  "studio.regionHeading": {
+    "en": "OCF-18 body region / treatment block",
+    "fr": "Région corporelle FRC-18 / bloc de traitement"
+  },
+  "legend.selected": {
+    "en": "Selected tooth",
+    "fr": "Dent sélectionnée"
+  },
+  "legend.priorCrown": {
+    "en": "Prior crown (< 8 yrs)",
+    "fr": "Couronne antérieure (< 8 ans)"
+  },
+  "legend.implant": {
+    "en": "Implant (excluded, e.g. N05)",
+    "fr": "Implant (exclu, p. ex. N05)"
+  },
+  "legend.missing": {
+    "en": "Missing tooth",
+    "fr": "Dent absente"
+  },
+  "legend.healthy": {
+    "en": "Healthy tooth",
+    "fr": "Dent saine"
+  },
+  "evidence.radiograph": {
+    "en": "Radiograph age (months)",
+    "fr": "Âge de la radiographie (mois)"
+  },
+  "evidence.perio_chart_6pt": {
+    "en": "6-Point Perio Chart age (months)",
+    "fr": "Âge du sondage parodontal 6 points (mois)"
+  },
+  "evidence.treatment_plan": {
+    "en": "Treatment plan age (months)",
+    "fr": "Âge du plan de traitement (mois)"
+  },
+  "evidence.assessment_report": {
+    "en": "Assessment report age (months)",
+    "fr": "Âge du rapport d'évaluation (mois)"
+  },
+  "evidence.intraoral_photo": {
+    "en": "Intraoral photo age (months)",
+    "fr": "Âge de la photo intrabuccale (mois)"
+  },
+  "evidence.referral": {
+    "en": "Referral age (months)",
+    "fr": "Âge de la référence (mois)"
+  },
+  "evidence.clinical_narrative": {
+    "en": "Clinical narrative age (months)",
+    "fr": "Âge du récit clinique (mois)"
+  },
+  "upload.heading": {
+    "en": "Radiographs / photos (JPEG/PNG, max 5 MB, EXIF stripped in-browser)",
+    "fr": "Radiographies / photos (JPEG/PNG, max 5 Mo, EXIF supprimé dans le navigateur)"
+  },
+  "upload.button": {
+    "en": "Upload Attachment",
+    "fr": "Téléverser une pièce jointe"
+  },
+  "upload.sample": {
+    "en": "Attach Sample Synthetic X-Ray",
+    "fr": "Joindre une radiographie synthétique d'exemple"
+  },
+  "upload.mimeErr": {
+    "en": "Only JPEG and PNG images are accepted.",
+    "fr": "Seules les images JPEG et PNG sont acceptées."
+  },
+  "upload.oversizeErr": {
+    "en": "File exceeds the 5 MB limit.",
+    "fr": "Le fichier dépasse la limite de 5 Mo."
+  },
+  "upload.headerErr": {
+    "en": "File contents do not match its image type (magic-byte check failed).",
+    "fr": "Le contenu du fichier ne correspond pas à son type d'image (échec de la vérification des octets magiques)."
+  },
+  "upload.genericErr": {
+    "en": "Could not process the image. Try a different file.",
+    "fr": "Impossible de traiter l'image. Essayez un autre fichier."
+  },
+  "readiness.title": {
+    "en": "Pre-Auth Readiness",
+    "fr": "Préparation de la préautorisation"
+  },
+  "readiness.copayTier": {
+    "en": "Co-pay tier:",
+    "fr": "Palier de co-paiement :"
+  },
+  "readiness.preauthRequired": {
+    "en": "Pre-auth required:",
+    "fr": "Préautorisation requise :"
+  },
+  "readiness.frNote": {
+    "en": "Rule citations remain in the payer guide's official language.",
+    "fr": "Les citations des règles demeurent dans la langue officielle du guide de l'assureur."
+  },
+  "readiness.noChecks": {
+    "en": "No checks to show — pick a procedure.",
+    "fr": "Aucune vérification — choisissez un acte."
+  },
+  "verdict.ready": {
+    "en": "Ready to submit",
+    "fr": "Prêt à soumettre"
+  },
+  "verdict.ready.hint": {
+    "en": "All checks pass with current documentation.",
+    "fr": "Toutes les vérifications passent avec la documentation actuelle."
+  },
+  "verdict.needs_attention": {
+    "en": "Needs attention",
+    "fr": "Nécessite une attention"
+  },
+  "verdict.needs_attention.hint": {
+    "en": "Resolve warnings or failures before submitting.",
+    "fr": "Résolvez les avertissements ou échecs avant de soumettre."
+  },
+  "verdict.blocked": {
+    "en": "Blocked",
+    "fr": "Bloqué"
+  },
+  "verdict.blocked.hint": {
+    "en": "A hard exclusion or frequency limit blocks this request.",
+    "fr": "Une exclusion stricte ou une limite de fréquence bloque cette demande."
+  },
+  "verdict.no_preauth_needed": {
+    "en": "No pre-auth needed",
+    "fr": "Aucune préautorisation requise"
+  },
+  "verdict.no_preauth_needed.hint": {
+    "en": "Submit as a regular claim.",
+    "fr": "Soumettez comme réclamation ordinaire."
+  },
+  "fixgap.prefix": {
+    "en": "Fix Gap —",
+    "fr": "Corriger —"
+  },
+  "fixgap.radiograph": {
+    "en": "Set radiograph to 1 mo",
+    "fr": "Régler la radiographie à 1 mois"
+  },
+  "fixgap.perio_chart_6pt": {
+    "en": "Set 6-pt perio chart to 1 mo",
+    "fr": "Régler le sondage 6 points à 1 mois"
+  },
+  "fixgap.generic": {
+    "en": "Set to 1 mo",
+    "fr": "Régler à 1 mois"
+  },
+  "shield.title": {
+    "en": "Privacy Shield",
+    "fr": "Bouclier de confidentialité"
+  },
+  "shield.viewSplit": {
+    "en": "Split",
+    "fr": "Côte à côte"
+  },
+  "shield.viewLocal": {
+    "en": "Local Clinic View",
+    "fr": "Vue clinique locale"
+  },
+  "shield.viewOutbound": {
+    "en": "Outbound AI Payload",
+    "fr": "Charge utile IA sortante"
+  },
+  "shield.localHeading": {
+    "en": "Local Clinic View — Contains PHI (browser only)",
+    "fr": "Vue locale — contient des RPS (navigateur uniquement)"
+  },
+  "shield.outboundHeading": {
+    "en": "Outbound AI Payload — Zero-PHI Verified",
+    "fr": "Charge utile IA sortante — Zéro-RPS vérifiée"
+  },
+  "shield.empty": {
+    "en": "Enter patient details or load a demo scenario to see the live local → outbound transformation.",
+    "fr": "Saisissez les renseignements du patient ou chargez une démo pour voir la transformation locale → sortante en direct."
+  },
+  "shield.identifiersTokenized": {
+    "en": "identifiers tokenized",
+    "fr": "identifiants symbolisés"
+  },
+  "shield.uniqueTokens": {
+    "en": "unique tokens · vault stays in this browser",
+    "fr": "symboles uniques · le coffre reste dans ce navigateur"
+  },
+  "shield.testFirewall": {
+    "en": "Test Server Firewall (422)",
+    "fr": "Tester le pare-feu serveur (422)"
+  },
+  "shield.firewallCaption": {
+    "en": "Sends a synthetic unredacted payload to POST /api/lint — the server firewall should block it.",
+    "fr": "Envoie une charge synthétique non caviardée à POST /api/lint — le pare-feu serveur doit la bloquer."
+  },
+  "shield.blocked422": {
+    "en": "HTTP 422 Blocked — unredacted PHI rejected server-side",
+    "fr": "HTTP 422 bloqué — RPS non caviardés rejetés côté serveur"
+  },
+  "shield.detectedTypes": {
+    "en": "Detected identifier types (values never echoed):",
+    "fr": "Types d'identifiants détectés (les valeurs ne sont jamais renvoyées) :"
+  },
+  "shield.noFirewall": {
+    "en": "Expected a 422 for an unredacted payload — check the API route or try again with PHI present.",
+    "fr": "Un 422 était attendu pour une charge non caviardée — vérifiez la route API ou réessayez avec des RPS présents."
+  },
+  "copilot.title": {
+    "en": "AI Copilot",
+    "fr": "Copilote IA"
+  },
+  "copilot.subtitle": {
+    "en": "Actions run server-side on the scrubbed (Zero-PHI) payload.",
+    "fr": "Les actions s'exécutent côté serveur sur la charge caviardée (Zéro-RPS)."
+  },
+  "copilot.lint": {
+    "en": "Run Server Lint",
+    "fr": "Exécuter la vérification serveur"
+  },
+  "copilot.narrative": {
+    "en": "Generate Submission Narrative",
+    "fr": "Générer le récit de soumission"
+  },
+  "copilot.packet": {
+    "en": "Download Submission Packet (PDF)",
+    "fr": "Télécharger le dossier de soumission (PDF)"
+  },
+  "copilot.inspect": {
+    "en": "Inspect EDI / API Payload (Sandbox)",
+    "fr": "Inspecter la charge EDI / API (bac à sable)"
+  },
+  "copilot.save": {
+    "en": "Save to Tracker",
+    "fr": "Enregistrer dans le suivi"
+  },
+  "copilot.saved": {
+    "en": "Saved to Tracker",
+    "fr": "Enregistré dans le suivi"
+  },
+  "copilot.narrativeLabel": {
+    "en": "Narrative — re-hydrated locally, editable",
+    "fr": "Récit — réhydraté localement, modifiable"
+  },
+  "copilot.copyNarrative": {
+    "en": "Copy Narrative",
+    "fr": "Copier le récit"
+  },
+  "copilot.serverPill": {
+    "en": "· /api/lint",
+    "fr": "· /api/lint"
+  },
+  "copay.title": {
+    "en": "Co-Pay & Clinic Fee-Guide Estimator",
+    "fr": "Estimateur de co-paiement et barème d'honoraires"
+  },
+  "copay.feeGuide": {
+    "en": "Fee guide",
+    "fr": "Barème"
+  },
+  "copay.provON": {
+    "en": "Ontario",
+    "fr": "Ontario"
+  },
+  "copay.provBC": {
+    "en": "British Columbia",
+    "fr": "Colombie-Britannique"
+  },
+  "copay.provAB": {
+    "en": "Alberta",
+    "fr": "Alberta"
+  },
+  "copay.provCustom": {
+    "en": "My clinic (imported)",
+    "fr": "Ma clinique (importé)"
+  },
+  "copay.provAll": {
+    "en": "All rows",
+    "fr": "Toutes les lignes"
+  },
+  "copay.clinicName": {
+    "en": "Clinic name",
+    "fr": "Nom de la clinique"
+  },
+  "copay.clinicPlaceholder": {
+    "en": "For the consent PDF",
+    "fr": "Pour le PDF de consentement"
+  },
+  "copay.importCsv": {
+    "en": "Import Clinic Fee CSV",
+    "fr": "Importer le CSV de la clinique"
+  },
+  "copay.select": {
+    "en": "Select",
+    "fr": "Sélection"
+  },
+  "copay.procedure": {
+    "en": "Procedure",
+    "fr": "Acte"
+  },
+  "copay.payerFee": {
+    "en": "Payer grid fee",
+    "fr": "Frais — grille de l'assureur"
+  },
+  "copay.clinicFee": {
+    "en": "Clinic fee (editable)",
+    "fr": "Frais de la clinique (modifiable)"
+  },
+  "copay.payerPays": {
+    "en": "Payer pays",
+    "fr": "L'assureur paie"
+  },
+  "copay.patientOwes": {
+    "en": "Patient owes",
+    "fr": "Le patient doit"
+  },
+  "copay.csvSkipped": {
+    "en": "Some CSV lines were skipped:",
+    "fr": "Certaines lignes CSV ont été ignorées :"
+  },
+  "copay.line": {
+    "en": "Line",
+    "fr": "Ligne"
+  },
+  "copay.waterfall": {
+    "en": "Cost waterfall",
+    "fr": "Répartition des coûts"
+  },
+  "copay.selectHint": {
+    "en": "Select one or more procedures to see the estimate.",
+    "fr": "Sélectionnez un ou plusieurs actes pour voir l'estimation."
+  },
+  "copay.legendPayer": {
+    "en": "Payer pays",
+    "fr": "L'assureur paie"
+  },
+  "copay.legendCopay": {
+    "en": "Patient co-pay",
+    "fr": "Co-paiement du patient"
+  },
+  "copay.legendBalance": {
+    "en": "Balance billing",
+    "fr": "Écart de facturation"
+  },
+  "copay.totalOop": {
+    "en": "Total patient out-of-pocket:",
+    "fr": "Total à la charge du patient :"
+  },
+  "copay.copayWord": {
+    "en": "co-pay",
+    "fr": "co-paiement"
+  },
+  "copay.balanceWord": {
+    "en": "balance billing",
+    "fr": "écart de facturation"
+  },
+  "copay.clinicTotal": {
+    "en": "clinic total",
+    "fr": "total clinique"
+  },
+  "copay.noRows": {
+    "en": "No fee rows for this guide — import a clinic CSV.",
+    "fr": "Aucune ligne pour ce barème — importez un CSV de clinique."
+  },
+  "copay.downloadEn": {
+    "en": "Download Consent PDF (EN)",
+    "fr": "Télécharger le PDF de consentement (EN)"
+  },
+  "copay.downloadFr": {
+    "en": "Download Consent PDF (FR)",
+    "fr": "Télécharger le PDF de consentement (FR)"
+  },
+  "copay.browserNote": {
+    "en": "Generated entirely in your browser — fees and patient data never touch the server.",
+    "fr": "Généré entièrement dans votre navigateur — les frais et les données du patient ne touchent jamais le serveur."
+  },
+  "appeals.title": {
+    "en": "Denial Decoder & {n}-Day Appeal Builder",
+    "fr": "Décodeur de refus et générateur d'appel de {n} jours"
+  },
+  "appeals.subtitle": {
+    "en": "Decodes the payer's reason into plain language, tracks the reconsideration window, and drafts the letter from your active Readiness Studio case.",
+    "fr": "Décode le motif du payeur en langage clair, suit le délai de réexamen et rédige la lettre à partir de votre cas actif du Studio de conformité."
+  },
+  "appeals.quickPick": {
+    "en": "Quick-pick denial reason",
+    "fr": "Refus prédéfinis"
+  },
+  "appeals.N05": {
+    "en": "N05 — Excluded service (e.g. implant crown)",
+    "fr": "N05 — Service exclu (p. ex. couronne sur implant)"
+  },
+  "appeals.RAD": {
+    "en": "Incomplete / unreadable radiographs",
+    "fr": "Radiographies incomplètes ou illisibles"
+  },
+  "appeals.PERIO": {
+    "en": "Missing 6-point periodontal chart",
+    "fr": "Sondage parodontal 6 points manquant"
+  },
+  "appeals.FREQ": {
+    "en": "Frequency limit exceeded",
+    "fr": "Limite de fréquence dépassée"
+  },
+  "appeals.rsN05": {
+    "en": "Implant-supported crowns are not an eligible benefit under the plan.",
+    "fr": "Les couronnes sur implant ne sont pas un avantage admissible au titre du régime."
+  },
+  "appeals.rsRAD": {
+    "en": "Submitted radiographs were incomplete or unreadable for adjudication.",
+    "fr": "Les radiographies soumises étaient incomplètes ou illisibles pour l'adjudication."
+  },
+  "appeals.rsPERIO": {
+    "en": "A current 6-point periodontal chart was not included with the request.",
+    "fr": "Un sondage parodontal 6 points à jour n'a pas été joint à la demande."
+  },
+  "appeals.rsFREQ": {
+    "en": "The requested service exceeds the plan's frequency limitation.",
+    "fr": "L'acte demandé dépasse la limite de fréquence du régime."
+  },
+  "appeals.exN05": {
+    "en": "The payer treats implant crowns as a hard exclusion: no pre-authorization pathway exists for them. A reconsideration can still ask the reviewer to confirm whether an alternative covered service (e.g. a removable partial) or an exceptional-circumstances review is available — but the implant itself will not be covered.",
+    "fr": "Le payeur traite les couronnes sur implant comme une exclusion stricte : aucune voie de préautorisation n'existe. Un réexamen peut néanmoins demander au réviseur de confirmer si un service de remplacement couvert (p. ex. prothèse partielle amovible) ou un examen des circonstances exceptionnelles est possible — mais l'implant lui-même ne sera pas couvert."
+  },
+  "appeals.exRAD": {
+    "en": "This is a documentation denial, not a coverage denial. The fix is to retake or re-export the image so the tooth in question is clearly visible, confirm the image is less than 12 months old, and resubmit with the reconsideration request.",
+    "fr": "Il s'agit d'un refus documentaire, non d'un refus de couverture. La solution : reprendre ou réexporter l'image afin que la dent concernée soit clairement visible, confirmer que l'image date de moins de 12 mois, puis soumettre de nouveau avec la demande de réexamen."
+  },
+  "appeals.exPERIO": {
+    "en": "The payer requires a full-mouth 6-point chart taken within the last 12 months for periodontal and prosthodontic requests. Charting at the recall visit usually satisfies this — attach the chart and cite the recency requirement in the letter.",
+    "fr": "Le payeur exige un sondage complet 6 points de moins de 12 mois pour les demandes parodontales et prothétiques. Le sondage effectué lors de la visite de rappel suffit généralement — joignez-le et citez l'exigence de fraîcheur dans la lettre."
+  },
+  "appeals.exFREQ": {
+    "en": "The plan caps how often a service is covered (e.g. 1 crown per tooth per 8 years, 4 crowns per patient per 10 years). If the prior service fell outside the window, show the dates; if the patient genuinely exceeds the cap, ask about an alternative covered service instead.",
+    "fr": "Le régime limite la fréquence d'un acte (p. ex. 1 couronne par dent aux 8 ans, 4 couronnes par patient aux 10 ans). Si l'acte antérieur tombe hors de la fenêtre, présentez les dates; si le patient dépasse réellement la limite, demandez plutôt un acte de remplacement couvert."
+  },
+  "appeals.custom": {
+    "en": "…or paste the rejection text",
+    "fr": "…ou collez le texte du refus"
+  },
+  "appeals.customPlaceholder": {
+    "en": "Paste the payer's denial explanation here (it is scrubbed before leaving the browser)",
+    "fr": "Collez l'explication du refus du payeur ici (elle est caviardée avant de quitter le navigateur)"
+  },
+  "appeals.decisionDate": {
+    "en": "Decision date",
+    "fr": "Date de la décision"
+  },
+  "appeals.deadline": {
+    "en": "Reconsideration deadline: {d} — {n} day(s) left of the {w}-day window.",
+    "fr": "Date limite de réexamen : {d} — {n} jour(s) restant(s) sur {w} jours."
+  },
+  "appeals.overdue": {
+    "en": "OVERDUE — the {w}-day window closed {n} day(s) ago.",
+    "fr": "DÉPASSÉ — le délai de {w} jours est échu depuis {n} jour(s)."
+  },
+  "appeals.decoder": {
+    "en": "Plain-language decoder",
+    "fr": "Décodeur en langage clair"
+  },
+  "appeals.letter": {
+    "en": "Reconsideration letter",
+    "fr": "Lettre de réexamen"
+  },
+  "appeals.generate": {
+    "en": "Generate Reconsideration Letter",
+    "fr": "Générer la lettre de réexamen"
+  },
+  "appeals.pickDate": {
+    "en": "Pick a decision date to enable generation and the deadline countdown.",
+    "fr": "Choisissez une date de décision pour activer la génération et le compte à rebours."
+  },
+  "appeals.letterLabel": {
+    "en": "Letter — re-hydrated locally, editable",
+    "fr": "Lettre — réhydratée localement, modifiable"
+  },
+  "appeals.networkError": {
+    "en": "Network error — could not reach /api/appeal.",
+    "fr": "Erreur réseau — impossible de joindre /api/appeal."
+  },
+  "tracker.title": {
+    "en": "Pre-Auth Pipeline Tracker",
+    "fr": "Suivi du pipeline de préautorisations"
+  },
+  "tracker.storageNote": {
+    "en": "Stored in this browser only (localStorage) — de-identified titles and tokenized notes, zero raw PHI.",
+    "fr": "Stocké uniquement dans ce navigateur (localStorage) — titres dépersonnalisés et notes symbolisées, zéro RPS brut."
+  },
+  "tracker.kpiAtRisk": {
+    "en": "Dollars at Risk",
+    "fr": "Dollars en jeu"
+  },
+  "tracker.kpiRecovered": {
+    "en": "Approved / Recovered",
+    "fr": "Approuvés / récupérés"
+  },
+  "tracker.kpiUrgent": {
+    "en": "Urgent Deadlines < 15 days",
+    "fr": "Échéances urgentes < 15 jours"
+  },
+  "tracker.kpiAvg": {
+    "en": "Avg Readiness Score",
+    "fr": "Score de conformité moyen"
+  },
+  "tracker.colCase": {
+    "en": "Case (de-identified)",
+    "fr": "Cas (dépersonnalisé)"
+  },
+  "tracker.colStatus": {
+    "en": "Status",
+    "fr": "Statut"
+  },
+  "tracker.colValue": {
+    "en": "Est. value",
+    "fr": "Valeur est."
+  },
+  "tracker.colReadiness": {
+    "en": "Readiness",
+    "fr": "Conformité"
+  },
+  "tracker.colDeadline": {
+    "en": "Live deadline",
+    "fr": "Échéance en cours"
+  },
+  "tracker.colAdvance": {
+    "en": "Advance",
+    "fr": "Faire avancer"
+  },
+  "tracker.ref": {
+    "en": "ref",
+    "fr": "réf"
+  },
+  "tracker.submitted": {
+    "en": "submitted",
+    "fr": "soumis"
+  },
+  "tracker.decision": {
+    "en": "decision",
+    "fr": "décision"
+  },
+  "tracker.validity": {
+    "en": "validity {n}d",
+    "fr": "validité {n} j"
+  },
+  "tracker.validityExpired": {
+    "en": "validity expired {n}d ago",
+    "fr": "validité échue depuis {n} j"
+  },
+  "tracker.appealLeft": {
+    "en": "appeal {n}d left",
+    "fr": "appel {n} j restant(s)"
+  },
+  "tracker.appealExpired": {
+    "en": "appeal expired {n}d ago",
+    "fr": "appel échu depuis {n} j"
+  },
+  "tracker.mark": {
+    "en": "Mark",
+    "fr": "Marquer"
+  },
+  "tracker.openAppeals": {
+    "en": "Open in Appeals",
+    "fr": "Ouvrir dans les appels"
+  },
+  "tracker.resetDemo": {
+    "en": "Reset Demo Pipeline",
+    "fr": "Réinitialiser le pipeline de démo"
+  },
+  "tracker.clearAll": {
+    "en": "Clear All Local Data",
+    "fr": "Effacer toutes les données locales"
+  },
+  "tracker.loading": {
+    "en": "Loading local pipeline…",
+    "fr": "Chargement du pipeline local…"
+  },
+  "tracker.empty": {
+    "en": "No cases in this state. Save a case from the Readiness Studio or reset the demo pipeline.",
+    "fr": "Aucun cas dans cet état. Enregistrez un cas depuis le Studio de conformité ou réinitialisez le pipeline de démo."
+  },
+  "analytics.title": {
+    "en": "Analytics & Reporting",
+    "fr": "Analytique et rapports"
+  },
+  "analytics.dataSource": {
+    "en": "Analytics data source",
+    "fr": "Source des données analytiques"
+  },
+  "analytics.liveBadge": {
+    "en": "Live · local browser pipeline data",
+    "fr": "Direct · données du pipeline local du navigateur"
+  },
+  "analytics.deidentified": {
+    "en": "De-identified metrics only",
+    "fr": "Mesures dépersonnalisées uniquement"
+  },
+  "analytics.userCases": {
+    "en": "user-saved case(s)",
+    "fr": "cas enregistré(s) par l'utilisateur"
+  },
+  "analytics.zeroPhi": {
+    "en": "zero raw PHI",
+    "fr": "zéro RPS brut"
+  },
+  "analytics.seedsIncluded": {
+    "en": "Includes {n} synthetic pipeline seed(s)",
+    "fr": "Inclut {n} amorce(s) synthétique(s) du pipeline"
+  },
+  "analytics.includeSeeds": {
+    "en": "Include 4 demo pipeline seeds",
+    "fr": "Inclure les 4 amorces de démo"
+  },
+  "analytics.loading": {
+    "en": "Loading local analytics…",
+    "fr": "Chargement de l'analytique locale…"
+  },
+  "analytics.empty": {
+    "en": "No live clinic analytics yet in this browser's local pipeline. Save and track cases in the Readiness Studio and Pipeline Tracker to build live history.",
+    "fr": "Aucune analytique de clinique pour l'instant dans le pipeline local de ce navigateur. Enregistrez et suivez des cas dans le Studio de conformité et le Suivi pour bâtir l'historique."
+  },
+  "analytics.previewSeeds": {
+    "en": "Preview with 4 demo pipeline cases",
+    "fr": "Prévisualiser avec les 4 cas de démo"
+  },
+  "analytics.funnelTitle": {
+    "en": "Pre-Auth Outcome Funnel",
+    "fr": "Entonnoir des préautorisations"
+  },
+  "analytics.funnelNote": {
+    "en": "First-pass approval = approved ÷ (approved + denied).",
+    "fr": "Première approbation = approuvés ÷ (approuvés + refusés)."
+  },
+  "analytics.firstPass": {
+    "en": "first-pass",
+    "fr": "première approbation"
+  },
+  "analytics.driversTitle": {
+    "en": "Denial Drivers (Live Re-lint)",
+    "fr": "Motifs de refus (revérification en direct)"
+  },
+  "analytics.driversNote": {
+    "en": "Exact current gaps from re-running the rule engine on every open case, plus recorded denial codes on denied cases.",
+    "fr": "Lacunes actuelles exactes obtenues en réexécutant le moteur de règles sur chaque cas ouvert, plus les codes de refus enregistrés des cas refusés."
+  },
+  "analytics.driversEmpty": {
+    "en": "No denial drivers recorded — every open case is clean.",
+    "fr": "Aucun motif de refus — chaque cas ouvert est conforme."
+  },
+  "analytics.caseCount": {
+    "en": "{n} case(s)",
+    "fr": "{n} cas"
+  },
+  "analytics.trendTitle": {
+    "en": "Weekly Dollars at Risk vs. Recovered",
+    "fr": "Dollars en jeu vs. récupérés (par semaine)"
+  },
+  "analytics.trendNote": {
+    "en": "At risk = non-approved cases submitted that week · Recovered = approved cases decided that week.",
+    "fr": "En jeu = cas non approuvés soumis cette semaine · Récupérés = cas approuvés décidés cette semaine."
+  },
+  "analytics.trendAtRisk": {
+    "en": "Dollars at risk",
+    "fr": "Dollars en jeu"
+  },
+  "analytics.trendRecovered": {
+    "en": "Recovered",
+    "fr": "Récupérés"
+  },
+  "analytics.trendLatest": {
+    "en": "(latest)",
+    "fr": "(dernier)"
+  },
+  "analytics.trendEmpty": {
+    "en": "Not enough local history yet — weekly buckets appear once cases span at least two weeks.",
+    "fr": "Historique local insuffisant — les semaines apparaissent dès que les cas couvrent au moins deux semaines."
+  },
+  "analytics.cycleTitle": {
+    "en": "Cycle Time & Evidence Compliance",
+    "fr": "Délais et conformité documentaire"
+  },
+  "analytics.medianCycle": {
+    "en": "Median submitted → decision",
+    "fr": "Délai médian soumission → décision"
+  },
+  "analytics.noDecided": {
+    "en": "No decided cases yet",
+    "fr": "Aucun cas décidé"
+  },
+  "analytics.fallbackNote": {
+    "en": "statusHistory first, dates as fallback",
+    "fr": "historique d'états d'abord, dates en repli"
+  },
+  "analytics.compliance": {
+    "en": "Evidence-freshness compliance",
+    "fr": "Conformité documentaire"
+  },
+  "analytics.noOpen": {
+    "en": "No open cases",
+    "fr": "Aucun cas ouvert"
+  },
+  "analytics.gapFree": {
+    "en": "of open cases gap-free",
+    "fr": "cas ouverts sans lacune"
+  },
+  "analytics.actions": {
+    "en": "Recommended actions",
+    "fr": "Mesures recommandées"
+  },
+  "analytics.benchTitle": {
+    "en": "My Clinic vs. Illustrative Network",
+    "fr": "Ma clinique vs. réseau illustratif"
+  },
+  "analytics.benchNote": {
+    "en": "Side by side, never blended. The network column is the fictional 15-clinic demo dataset.",
+    "fr": "Côte à côte, jamais fusionnées. La colonne réseau correspond au jeu de démo fictif de 15 cliniques."
+  },
+  "analytics.metric": {
+    "en": "Metric",
+    "fr": "Mesure"
+  },
+  "analytics.mineChip": {
+    "en": "My clinic · live",
+    "fr": "Ma clinique · direct"
+  },
+  "analytics.networkChip": {
+    "en": "Network · illustrative demo",
+    "fr": "Réseau · démo illustrative"
+  },
+  "cmp.firstPass": {
+    "en": "First-pass approval rate",
+    "fr": "Taux de première approbation"
+  },
+  "cmp.readiness": {
+    "en": "Average readiness score",
+    "fr": "Score de conformité moyen"
+  },
+  "cmp.deadlines": {
+    "en": "Open appeal / urgent deadlines",
+    "fr": "Appels ouverts / échéances urgentes"
+  },
+  "analytics.days": {
+    "en": "{n} day(s)",
+    "fr": "{n} jour(s)"
+  },
+  "dso.banner": {
+    "en": "Illustrative Multi-Clinic Demo Dataset — Fictional 15-Clinic Canadian DSO; not real patient or clinic data. All figures are invented for demonstration.",
+    "fr": "Jeu de données de démonstration multi-cliniques — DSO canadien fictif de 15 cliniques; il ne s'agit pas de données réelles de patients ou de cliniques. Tous les chiffres sont inventés à des fins de démonstration."
+  },
+  "dso.title": {
+    "en": "DSO Multi-Clinic HQ",
+    "fr": "Siège DSO multi-cliniques"
+  },
+  "dso.filterProvince": {
+    "en": "Filter by province",
+    "fr": "Filtrer par province"
+  },
+  "dso.filterPms": {
+    "en": "Filter by PMS",
+    "fr": "Filtrer par PMS"
+  },
+  "dso.kpiFirstPass": {
+    "en": "Network First-Pass Approval Rate",
+    "fr": "Taux de première approbation du réseau"
+  },
+  "dso.kpiFirstPassSub": {
+    "en": "Before vs. after PreAuthOS lint",
+    "fr": "Avant vs. après la vérification PreAuthOS"
+  },
+  "dso.kpiProtected": {
+    "en": "Monthly Crown & Denture Production Protected",
+    "fr": "Production mensuelle protégée (couronnes et prothèses)"
+  },
+  "dso.clinicsInView": {
+    "en": "clinic(s) in view",
+    "fr": "clinique(s) affichée(s)"
+  },
+  "dso.kpiAppeals": {
+    "en": "Active 60-Day Appeal Deadlines",
+    "fr": "Échéances d'appel actives (60 jours)"
+  },
+  "dso.kpiAppealsSub": {
+    "en": "Across the filtered network",
+    "fr": "Sur le réseau filtré"
+  },
+  "dso.kpiHours": {
+    "en": "Staff Hours Saved / Week",
+    "fr": "Heures de personnel économisées / semaine"
+  },
+  "dso.kpiHoursSub": {
+    "en": "Reception & treatment coordinators",
+    "fr": "Réception et coordonnateurs du traitement"
+  },
+  "dso.colClinic": {
+    "en": "Clinic",
+    "fr": "Clinique"
+  },
+  "dso.colProvince": {
+    "en": "Province",
+    "fr": "Province"
+  },
+  "dso.colPms": {
+    "en": "PMS",
+    "fr": "PMS"
+  },
+  "dso.colPreauths": {
+    "en": "Monthly pre-auths",
+    "fr": "Préautorisations mensuelles"
+  },
+  "dso.colReadiness": {
+    "en": "Readiness",
+    "fr": "Conformité"
+  },
+  "dso.colFirstPass": {
+    "en": "First-pass %",
+    "fr": "Première approbation %"
+  },
+  "dso.colTopDenial": {
+    "en": "Top denial",
+    "fr": "Principal refus"
+  },
+  "dso.colRevenue": {
+    "en": "Revenue at risk",
+    "fr": "Revenus en jeu"
+  },
+  "dso.sortBy": {
+    "en": "Sort by",
+    "fr": "Trier par"
+  },
+  "dso.noMatch": {
+    "en": "No clinics match these filters.",
+    "fr": "Aucune clinique ne correspond à ces filtres."
+  },
+  "dso.driversTitle": {
+    "en": "Top Denial Drivers — Filtered Network",
+    "fr": "Principaux motifs de refus — réseau filtré"
+  },
+  "dso.driversNote": {
+    "en": "Derived live from the clinics matching the active Province / PMS filters (each clinic's top driver).",
+    "fr": "Dérivé en direct des cliniques correspondant aux filtres Province / PMS actifs (principal motif de refus de chaque clinique)."
+  },
+  "dso.clinics": {
+    "en": "clinic(s)",
+    "fr": "clinique(s)"
+  },
+  "dso.driversFootnote": {
+    "en": "Illustrative filtered distribution (fictional data).",
+    "fr": "Répartition illustrative filtrée (données fictives)."
+  },
+  "dso.tableAria": {
+    "en": "Clinic benchmark table",
+    "fr": "Tableau de référence des cliniques"
+  },
+  "inspect.title": {
+    "en": "Inspect EDI / API Payload (Sandbox)",
+    "fr": "Inspecter la charge EDI / API (bac à sable)"
+  },
+  "inspect.close": {
+    "en": "Close payload inspector",
+    "fr": "Fermer l'inspecteur de charge"
+  },
+  "inspect.banner": {
+    "en": "Simulated payer sandbox — {format} wire format. No live insurer connectivity; payload is de-identified (Zero-PHI tokens only).",
+    "fr": "Bac à sable de payeur simulé — format {format}. Aucune connexion réelle à un assureur; la charge est dépersonnalisée (symboles Zéro-RPS uniquement)."
+  },
+  "inspect.structured": {
+    "en": "Structured payload ({code}) — Zod-validated",
+    "fr": "Charge structurée ({code}) — validée par Zod"
+  },
+  "inspect.segment": {
+    "en": "Segment preview",
+    "fr": "Aperçu des segments"
+  },
+  "inspect.roundTrip": {
+    "en": "Run Sandbox Round-Trip",
+    "fr": "Exécuter l'aller-retour du bac à sable"
+  },
+  "inspect.sandboxPill": {
+    "en": "Sandbox",
+    "fr": "Bac à sable"
+  },
+  "inspect.ack": {
+    "en": "Simulated acknowledgement — {status}",
+    "fr": "Acquittement simulé — {status}"
+  },
+  "inspect.validUntil": {
+    "en": "Decision {d} — approval valid until {e}.",
+    "fr": "Décision {d} — approbation valide jusqu'au {e}."
+  },
+  "inspect.statusApproved": {
+    "en": "approved",
+    "fr": "approuvé"
+  },
+  "inspect.statusPending": {
+    "en": "pending review",
+    "fr": "en révision"
+  },
+  "inspect.statusRejected": {
+    "en": "rejected",
+    "fr": "refusé"
+  }
+}
